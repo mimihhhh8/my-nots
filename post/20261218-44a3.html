@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>新笔记 · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<article class="post post-single">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title">新笔记</h2>
+<div class="post-body">
+<p><span class="missing">欢迎-1.md</span>
+<span class="missing">使用说明-1.txt</span>
+<span class="missing">index-1.html</span>
+WorkBuddy
+已完成 10m15s
+giscus 留言已按方案落地完成，并额外修掉了两个会影响&quot;经得住时间&quot;的隐患。测试全过：单元 95 项、真实浏览器端到端 34 项。</p>
+<p>一、落地内容
+只在单篇文章底部出现，首页 / 归档 / 标签页都没有。
+默认&quot;读者点击后才加载&quot;​：页面上只有一个「显示留言」按钮，点了才加载 giscus 脚本；在那之前页面不访问任何外部网站（端到端实测：点击前远程请求为 0，点击后新增请求只来自 giscus.app）。
+留言内容在 giscus 自己的 iframe 里渲染，我们的页面不执行访客写的任何东西；主题跟随系统深浅色。
+配置不完整时完全不输出，不会留下坏掉的评论区；配置刷新后仍然保留（这一条是本轮修的，见下）。
+二、修掉的两个问题</p>
+<ul><li>重新打开生成器，留言勾选会丢</li></ul>
+<p>保存配置时漏了启用标记，读回时却按它判断。已修复，并加了回归测试。</p>
+<ul><li>留言绑定方式不耐久（更重要）​</li></ul>
+<p>原来用的是&quot;按页面网址对应留言&quot;。这意味着以后从 你的用户名.github.io/仓库名/ 换成自定义域名、或换个目录，历史留言会全部消失（变成新的空讨论）。我核对了 giscus 源码后改成：</p>
+<p>按笔记的相对路径对应，不再依赖网址 → 换域名、换子目录、改标题、改导出目录，留言都不丢。
+默认开启严格匹配（giscus 用 SHA-1 精确匹配，创建讨论时自动写入哈希）→ 标题相近的两篇文章不会串留言。
+想彻底固定：在笔记开头写一行 id: 任意唯一字符串，以后改名、移动都不影响。
+仍然可以通过配置改回按网址对应。
+真实导出核对结果：普通文章 data-term=&quot;项目/留言示例.md&quot;，写了 id: never-change-me 的文章 term 就是这个 id，data-strict=&quot;1&quot;。</p>
+<p>三、你需要做的一次性准备（约 5 分钟）
+GitHub 上准备一个公开仓库（可以和博客同一个）
+仓库 → Settings → General → Features → 勾选 Discussions
+打开 <a href="https://github.com/apps/giscus" target="_blank" rel="noopener noreferrer">https://github.com/apps/giscus</a> → Install → 只授权这个仓库
+打开 <a href="https://giscus.app/zh-CN，填仓库、选讨论分类（建议新建一个叫「留言" target="_blank" rel="noopener noreferrer">https://giscus.app/zh-CN，填仓库、选讨论分类（建议新建一个叫「留言</a>」的普通分类）
+页面下方给出仓库 ID 和分类 ID，复制下来
+之后每次导出：生成器第 3 步勾选「启用 GitHub 留言」→ 填四项 → 选加载方式 → 导出。以后管理留言（回复、编辑、删除、屏蔽）都在 GitHub 仓库的 Discussions 里。</p>
+<p>四、需要你知道的代价
+我这里用的是占位参数，验证的是结构、参数、以及&quot;点击前零第三方请求 / 点击后才请求 giscus.app&quot;；填入你真实的仓库与 ID 后才能看到真实评论区。
+访客必须有 GitHub 账号才能留言；国内访问 GitHub 可能不稳 —— 这是 giscus 方案本身的代价。
+把笔记改名或移到别的文件夹，那篇文章的留言会变空白（页面网址本来也会变），除非写了 id:。
+改动文件：F:\work\blog\ 下的 site.js、generator.js、使用说明.txt、giscus.config.example.json、tests/blog.test.js、tests/e2e-blog.test.js。导出的 README.md 也会自动带上留言对应规则的说明。</p>
+<p>giscus.config.example.json
+本地 · 277 B</p>
+<p>分享
+查看所有产物 (22)</p>
+<p>已消耗
+110.8
+MiniMax-M4
+09:16
+把笔记开头 id 那行也加上，以后改名别丢留言</p>
+<p>09:17</p>
+<p>WorkBuddy
+已完成 10m43s
+做好了 —— 而且你的 19 篇笔记现在都已经带上了固定 id，以后改名、移动都不会丢留言。</p>
+<p>一、你的笔记已经补好了
+F:\work\file 下 19 篇 .md 全部在开头加了一行，例如：</p>
+<p>markdown</p>
+<hr />
+<p>id: p-7k2ds6zcav6f
+title: 欢迎使用本地知识库
+...
+校验结果：每篇恰好一行 id、格式全部合法、互不相同；正文、标题、标签、日期一字未动。</p>
+<p>二、以后新写的笔记怎么办
+在生成器第 3 步（勾选「启用 GitHub 留言」后）底部多了一个按钮：</p>
+<p>上面一行提示 「还有 N / M 篇笔记没有固定 id」
+点 「给所有笔记补上固定 id」 → 自动给所有缺的笔记加上一行，已经有 id 的绝不动
+补完提示变成 「全部 M 篇笔记都已经有固定 id」，按钮自动变灰
+命令行版同样支持：node build.js &lt;笔记目录&gt; &lt;输出目录&gt; --fix-id</p>
+<p>三、几个细节（都测过）
+幂等：重复点不会插第二行；已有 id / uid / 留言ID 的笔记一律跳过。
+不破坏原文件：有 frontmatter 就插到它的第一行，没有就新建一段；CRLF 换行的笔记补完仍是 CRLF；空 frontmatter 就地补，不留多余分隔线。
+id 不会撞：随机生成，且会避开已用过的；字母表去掉了 0 1 l i o 这类容易看混的字符。
+只读兜底：浏览器只能读不能写时，按钮自动禁用并提示，不会卡住。
+权限：点击时会向浏览器申请一次写入权限（会弹确认框），只改你选WorkBuddy
+已完成 10m15s
+giscus 留言已按方案落地完成，并额外修掉了两个会影响&quot;经得住时间&quot;的隐患。测试全过：单元 95 项、真实浏览器端到端 34 项。</p>
+<p>一、落地内容
+只在单篇文章底部出现，首页 / 归档 / 标签页都没有。
+默认&quot;读者点击后才加载&quot;​：页面上只有一个「显示留言」按钮，点了才加载 giscus 脚本；在那之前页面不访问任何外部网站（端到端实测：点击前远程请求为 0，点击后新增请求只来自 giscus.app）。
+留言内容在 giscus 自己的 iframe 里渲染，我们的页面不执行访客写的任何东西；主题跟随系统深浅色。
+配置不完整时完全不输出，不会留下坏掉的评论区；配置刷新后仍然保留（这一条是本轮修的，见下）。
+二、修掉的两个问题</p>
+<ul><li>重新打开生成器，留言勾选会丢</li></ul>
+<p>保存配置时漏了启用标记，读回时却按它判断。已修复，并加了回归测试。</p>
+<ul><li>留言绑定方式不耐久（更重要）​</li></ul>
+<p>原来用的是&quot;按页面网址对应留言&quot;。这意味着以后从 你的用户名.github.io/仓库名/ 换成自定义域名、或换个目录，历史留言会全部消失（变成新的空讨论）。我核对了 giscus 源码后改成：</p>
+<p>按笔记的相对路径对应，不再依赖网址 → 换域名、换子目录、改标题、改导出目录，留言都不丢。
+默认开启严格匹配（giscus 用 SHA-1 精确匹配，创建讨论时自动写入哈希）→ 标题相近的两篇文章不会串留言。
+想彻底固定：在笔记开头写一行 id: 任意唯一字符串，以后改名、移动都不影响。
+仍然可以通过配置改回按网址对应。
+真实导出核对结果：普通文章 data-term=&quot;项目/留言示例.md&quot;，写了 id: never-change-me 的文章 term 就是这个 id，data-strict=&quot;1&quot;。</p>
+<p>三、你需要做的一次性准备（约 5 分钟）
+GitHub 上准备一个公开仓库（可以和博客同一个）
+仓库 → Settings → General → Features → 勾选 Discussions
+打开 <a href="https://github.com/apps/giscus" target="_blank" rel="noopener noreferrer">https://github.com/apps/giscus</a> → Install → 只授权这个仓库
+打开 <a href="https://giscus.app/zh-CN，填仓库、选讨论分类（建议新建一个叫「留言" target="_blank" rel="noopener noreferrer">https://giscus.app/zh-CN，填仓库、选讨论分类（建议新建一个叫「留言</a>」的普通分类）
+页面下方给出仓库 ID 和分类 ID，复制下来
+之后每次导出：生成器第 3 步勾选「启用 GitHub 留言」→ 填四项 → 选加载方式 → 导出。以后管理留言（回复、编辑、删除、屏蔽）都在 GitHub 仓库的 Discussions 里。</p>
+<p>四、需要你知道的代价
+我这里用的是占位参数，验证的是结构、参数、以及&quot;点击前零第三方请求 / 点击后才请求 giscus.app&quot;；填入你真实的仓库与 ID 后才能看到真实评论区。
+访客必须有 GitHub 账号才能留言；国内访问 GitHub 可能不稳 —— 这是 giscus 方案本身的代价。
+把笔记改名或移到别的文件夹，那篇文章的留言会变空白（页面网址本来也会变），除非写了 id:。
+改动文件：F:\work\blog\ 下的 site.js、generator.js、使用说明.txt、giscus.config.example.json、tests/blog.test.js、tests/e2e-blog.test.js。导出的 README.md 也会自动带上留言对应规则的说明。</p>
+<p>giscus.config.example.json
+本地 · 277 B</p>
+<p>分享
+查看所有产物 (22)</p>
+<p>已消耗
+110.8
+MiniMax-M4
+09:16
+把笔记开头 id 那行也加上，以后改名别丢留言</p>
+<p>09:17</p>
+<p>WorkBuddy
+已完成 10m43s
+做好了 —— 而且你的 19 篇笔记现在都已经带上了固定 id，以后改名、移动都不会丢留言。</p>
+<p>一、你的笔记已经补好了
+F:\work\file 下 19 篇 .md 全部在开头加了一行，例如：</p>
+<p>markdown</p>
+<hr />
+<p>id: p-7k2ds6zcav6f
+title: 欢迎使用本地知识库
+...
+校验结果：每篇恰好一行 id、格式全部合法、互不相同；正文、标题、标签、日期一字未动。</p>
+<p>二、以后新写的笔记怎么办
+在生成器第 3 步（勾选「启用 GitHub 留言」后）底部多了一个按钮：</p>
+<p>上面一行提示 「还有 N / M 篇笔记没有固定 id」
+点 「给所有笔记补上固定 id」 → 自动给所有缺的笔记加上一行，已经有 id 的绝不动
+补完提示变成 「全部 M 篇笔记都已经有固定 id」，按钮自动变灰
+命令行版同样支持：node build.js &lt;笔记目录&gt; &lt;输出目录&gt; --fix-id</p>
+<p>三、几个细节（都测过）
+幂等：重复点不会插第二行；已有 id / uid / 留言ID 的笔记一律跳过。
+不破坏原文件：有 frontmatter 就插到它的第一行，没有就新建一段；CRLF 换行的笔记补完仍是 CRLF；空 frontmatter 就地补，不留多余分隔线。
+id 不会撞：随机生成，且会避开已用过的；字母表去掉了 0 1 l i o 这类容易看混的字符。
+只读兜底：浏览器只能读不能写时，按钮自动禁用并提示，不会卡住。
+权限：点击时会向浏览器申请一次写入权限（会弹确认框），只改你选</p>
+</div>
+</article>
+<section class="comments" aria-label="留言">
+<h3 class="comments-title">留言</h3>
+<div class="giscus-wrap" data-repo="ammplus/am" data-repo-id="R_kgDOWYL_fg" data-category="Announcements" data-category-id="DIC_kwDOWYL_fs4DNxAI" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN">
+<button class="giscus-load" type="button">显示留言</button>
+<p class="giscus-note">留言由 GitHub Discussions 提供（giscus.app）。点击后才会加载它的脚本，在此之前本页不访问任何外部网站。</p>
+</div>
+<script src="../assets/comments.js"></script>
+</section>
+<nav class="post-nav" aria-label="文章导航">
+<a class="nav-prev" href="../post/20261218-47h6.html">表格与代码示例</a>
+<a class="nav-home" href="../index.html">首页</a>
+<a class="nav-next" href="../post/20261218-2k6d.html">新笔记</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

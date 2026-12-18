@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>#1 · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<h2 class="page-title">#1 <span class="count">1 篇</span></h2>
+<article class="post">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title"><a href="../post/20261218-hrsa.html">图书借阅系统 全流程看板</a></h2>
+<div class="post-body">
+<h2>项目概览</h2>
+<ul><li><strong>项目唯一编码</strong>：BOOKLOAN</li><li><strong>项目名称</strong>：图书借阅系统</li><li><strong>当前生效需求基线版本号</strong>：v1.1.0</li><li><strong>当前所处生命周期阶段编码</strong>：S7_OPS_EVOLVE</li><li><strong>当前生命周期/迭代轮次号</strong>：2</li><li><strong>导出时间</strong>：2026-12-04 16:47:14</li></ul>
+<h2>需求变动</h2>
+<h3>需求基线</h3>
+<h4>v1.1.0 · 当前生效</h4>
+<ul><li><strong>来源</strong>：CHANGE</li><li><strong>触发该基线的变更单号</strong>：CHG-2026-001</li><li><strong>创建时间</strong>：2026-12-02 09:00:00</li></ul>
+<p>该版本生效的全量需求依据快照</p>
+<pre class="code"><code data-lang="text">【图书借阅系统 v1.1.0 需求基线（变更后）】
+在 v1.0.0 基础上增量生效：
+1. 新增预约借书：图书可借库存为 0 时读者可预约，图书归还后按顺序通知，到馆保留 3 天，逾期未取自动取消并顺延；
+2. 调整逾期罚金：每天 0.5 元，单笔上限由 50 元下调为 30 元；存在未缴罚款时限制新增借阅与续借；
+3. 废弃手工登记借书入口：所有借书必须走标准流程，强制校验读者状态、在借上限与库存；
+4. 其余范围（图书档案、读者档案、登录认证、个人信息、借阅单主流程字段）保持 v1.0.0 不变（冻结）。</code></pre>
+<h4>v1.0.0</h4>
+<ul><li><strong>来源</strong>：INIT</li><li><strong>触发该基线的变更单号</strong>：-</li><li><strong>创建时间</strong>：2026-11-20 10:00:00</li></ul>
+<p>该版本生效的全量需求依据快照</p>
+<pre class="code"><code data-lang="text">【图书借阅系统 v1.0.0 需求基线】
+一、范围：借阅管理模块（borrow）
+二、功能：
+1. 借书：管理员输入读者证与图书条码办理借书，生成借阅单并扣减库存；
+2. 还书：办理还书，计算逾期天数与罚金，回补库存并生成罚款记录；
+3. 续借：到期前可续借 1 次，续借期 15 天；
+4. 查询：读者在借、历史、逾期清单与图书借阅热度；
+5. 规则：普通读者同时在借上限 5 本，借期 30 天；逾期罚金每天 0.5 元，单笔上限 50 元。
+三、非功能：借还接口幂等（防重复提交）；库存扣减并发安全；业务操作全程留痕。
+四、冻结：图书档案、读者档案、登录认证、个人信息模块不在本基线变更范围。</code></pre>
+<h3>需求变更</h3>
+<h4>CHG-2026-001 · MODIFY_REQ</h4>
+<ul><li><strong>变更前基线版本</strong>：v1.0.0</li><li><strong>变更后基线版本</strong>：v1.1.0</li><li><strong>状态</strong>：APPLIED</li><li><strong>提出人</strong>：王芳</li><li><strong>创建时间</strong>：2026-12-02 09:30:00</li></ul>
+<p>改动原因与业务依据：运营反馈：高峰期热门图书供不应求，读者排队体验差，需要预约借书能力；同时原罚金上限 50 元偏高导致读者投诉，需下调至 30 元并增加缴纳管控，避免欠费读者继续借阅。</p>
+<table><thead><tr><th style="text-align:left">需求/字段/接口条目编码</th><th style="text-align:left">动作</th><th style="text-align:left">受影响的7阶段表名</th><th style="text-align:left">老需求/老字段/老接口依据内容</th><th style="text-align:left">本次变更后的新需求/新规格内容</th></tr></thead><tbody><tr><td style="text-align:left">REQ-BORROW-MANUAL-003</td><td style="text-align:left">DEPRECATE</td><td style="text-align:left">stage1_req_model_doc</td><td style="text-align:left">支持管理员手工登记借书（不校验库存与借阅上限）。</td><td style="text-align:left">废弃手工登记借书入口。所有借书必须通过标准借书办理流程，强制校验读者状态、在借上限与图书库存，禁止绕过校验直接写库；历史手工登记单据保留只读查询。</td></tr><tr><td style="text-align:left">REQ-BORROW-FINE-RULE-002</td><td style="text-align:left">UPDATE</td><td style="text-align:left">stage2_arch_sql_contract</td><td style="text-align:left">逾期罚金每天 0.5 元，单笔上限 50 元（v1.0.0 基线）。</td><td style="text-align:left">逾期罚金规则调整为：每天 0.5 元，单笔上限下调为 30 元；存在未支付罚款记录的读者限制新增借阅与续借，缴清后自动恢复。罚金计算按自然日差执行，归还当日不计逾期。</td></tr><tr><td style="text-align:left">REQ-BORROW-RESERVE-001</td><td style="text-align:left">ADD</td><td style="text-align:left">stage1_req_model_doc</td><td style="text-align:left">-</td><td style="text-align:left">新增预约借书需求：当图书可借库存为 0 时，读者可发起预约（登记读者、图书与预约时间）；图书归还入库后系统按预约先后顺序通知读者，到馆保留 3 天；超过保留期未办理借书则预约自动取消并顺延下一位。预约与借阅互斥：读者存在相同图书的有效预约时允许直接转借，转借时自动核销预约。</td></tr></tbody></table>
+<p>冻结不改范围（老需求/老字段/老接口依据与禁止改动说明）</p>
+<pre class="code"><code data-lang="text">冻结不改范围：
+1) 图书档案（biz_book）与读者档案（biz_reader）表结构；
+2) 登录认证与个人信息模块；
+3) 借阅单主流程字段（borrow_no/reader_id/book_id/borrow_date/due_date）及状态机主干；
+4) 历史借阅与罚款数据不做回刷，仅对新发生业务生效。</code></pre>
+<h2>全流程阶段产出</h2>
+<h3>S1 需求分析与建模</h3>
+<ul><li><strong>变更单号</strong>：CHG-2026-001</li><li><strong>需求基线版本</strong>：v1.1.0</li><li><strong>业务主题</strong>：借阅管理</li><li><strong>状态</strong>：CONFIRMED</li><li><strong>更新时间</strong>：2026-12-02 11:00:00</li></ul>
+<h4>本阶段提示词</h4>
+<pre class="code"><code data-lang="text">请为项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块输出需求分析与领域模型。
+业务简述：面向图书馆读者与管理员，提供借书、还书、续借、预约借书与逾期罚金管理；管理员通过工作台办理业务，读者可自助查询在借、历史与逾期信息。
+输入补充：1) 图书档案、读者档案与登录认证由基础模块提供，本模块只读引用；2) 借阅规则：普通读者同时在借上限 5 本、借期 30 天、可续借 1 次（续借期 15 天）；3) 逾期罚金：每天 0.5 元、单笔上限 30 元，未缴清限制新增借阅；4) 预约借书：库存为 0 时可预约，到馆保留 3 天，超时自动取消；5) 本次变更单号 CHG-2026-001（新增预约、调整罚金上限、废弃手工登记）。
+请严格输出：1) 业务功能与异常边界清单；2) 核心领域实体、属性与状态流转路径；3) 非功能需求（并发、幂等、权限、审计）与模块错误码规范。</code></pre>
+<h4>提示词回溯与修订</h4>
+<p>追溯流水号：TRACE-BOOKLOAN-0001</p>
+<ul><li><strong>模板版本</strong>：v1.0.0</li><li><strong>执行状态</strong>：USED</li><li><strong>生成时间</strong>：2026-12-02 10:30:00</li><li><strong>触发来源</strong>：李强</li></ul>
+<h4>阶段产出内容</h4>
+<p>需产出文件清单</p>
+<pre class="code"><code data-lang="text">docs/borrow/01-需求与领域模型.md | 功能清单、实体属性、状态机与错误码说明</code></pre>
+<p>功能需求清单</p>
+<pre class="code"><code data-lang="text">F1 借书办理：校验读者状态（正常/未挂失/无欠费）、在借上限（5 本）、图书库存（&gt;0），生成借阅单（借期 30 天），扣减库存；
+F2 还书办理：定位借阅单，计算逾期天数与罚金（0.5 元/天，上限 30 元），回补库存并在逾期时生成罚款记录；
+F3 续借：到期前且未逾期、无未缴罚金、无预约排队时可续借 1 次，延期 15 天；
+F4 预约借书：库存为 0 时登记预约；图书归还后按预约顺序通知，保留 3 天；转借时核销预约；超时自动取消并顺延；
+F5 罚款管理：查询未缴罚款、缴费核销；未缴清限制新增借阅与续借；
+F6 查询统计：读者在借/历史/逾期清单，图书借阅热度，按日借还统计。</code></pre>
+<p>非功能需求（并发/幂等/权限/安全）</p>
+<pre class="code"><code data-lang="text">N1 并发：库存扣减与预约名额使用数据库行锁/乐观锁，禁止超借超约；
+N2 幂等：借书/还书接口基于 requestId 幂等，重复提交返回首次结果；
+N3 权限：管理端按钮级权限（business:sdlc:borrow:add/edit/del），读者端仅可查询本人数据；
+N4 审计：借书、还书、续借、预约与缴费全程记录操作人、时间与业务流水；
+N5 性能：借还接口 P95 ≤ 300ms，日终逾期扫描 10 万条以内 5 分钟完成；
+N6 数据一致性：借阅单与罚款记录同事务提交。</code></pre>
+<p>业务边界与异常规则</p>
+<pre class="code"><code data-lang="text">E1 读者不存在/已挂失/已注销 → BORROW_1001；
+E2 超出在借上限 5 本 → BORROW_1002；
+E3 图书无可借库存且存在有效预约冲突 → BORROW_1003；
+E4 借阅单已归还或状态不允许当前操作 → BORROW_1004；
+E5 续借次数已用尽（&gt;1 次）→ BORROW_1005；
+E6 存在未缴罚款限制借阅/续借 → BORROW_1006；
+E7 预约保留超 3 天未取 → 自动取消（通知 BORROW_1007）；
+E8 同一读者同一图书重复预约 → BORROW_1008；
+E9 续借后到期日恰逢闭馆日 → 顺延至下一开馆日。</code></pre>
+<p>核心领域实体与属性定义</p>
+<pre class="code"><code data-lang="text">BorrowRecord（借阅单）：borrowNo、readerId、bookId、borrowDate、dueDate、returnDate、renewCount、status；
+BookStock（图书库存）：bookId、totalStock、availableStock、version；
+Reservation（预约）：reserveNo、readerId、bookId、reserveTime、expireTime、status；
+FineRecord（罚款）：fineNo、borrowNo、readerId、overdueDays、amount、payStatus、payTime；
+ReaderProfile（只读引用）：readerId、cardNo、status、creditLevel。</code></pre>
+<p>业务状态机与枚举定义</p>
+<pre class="code"><code data-lang="text">借阅单：BORROWED（在借）→ RETURNED（已还）；BORROWED → OVERDUE（逾期，日终扫描标记）→ RETURNED；
+续借：BORROWED → BORROWED（dueDate+15，renewCount=1，仅一次）。
+预约：RESERVED（预约中）→ NOTIFIED（到馆通知）→ FULFILLED（已转借出）/EXPIRED（保留超时）/CANCELED（读者取消）。
+罚款：UNPAID（未缴）→ PAID（已缴）；UNPAID 状态限制新增借阅与续借。</code></pre>
+<p>模块统一错误码规范</p>
+<pre class="code"><code data-lang="text">BORROW_1001 读者状态异常；BORROW_1002 超出在借上限；BORROW_1003 库存不足或预约冲突；
+BORROW_1004 借阅单状态不允许该操作；BORROW_1005 续借次数已用尽；BORROW_1006 存在未缴罚款；
+BORROW_1007 预约已过期；BORROW_1008 重复预约；BORROW_9999 系统内部错误。</code></pre>
+<h3>S2 架构与SQL设计</h3>
+<ul><li><strong>变更单号</strong>：CHG-2026-001</li><li><strong>需求基线版本</strong>：v1.1.0</li><li><strong>业务主题</strong>：借阅管理</li><li><strong>状态</strong>：CONFIRMED</li><li><strong>更新时间</strong>：2026-12-02 15:30:00</li></ul>
+<h4>本阶段提示词</h4>
+<pre class="code"><code data-lang="text">请基于项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（根包路径：com.hlkj.bookloan.borrow，技术基线：JDK17+SpringBoot3+MyBatisPlus）输出架构设计、建表SQL与接口契约。
+业务简述：借书、还书、续借、预约与逾期罚金管理，涉及库存并发扣减与罚款计算。
+上游与本阶段输入：S1 需求与领域模型（借阅单/预约/罚款实体与状态机、错误码 BORROW_1001~1008）；变更单 CHG-2026-001（新增预约、罚金上限 30 元、废弃手工登记）。
+请输出：1) 建表DDL（含主键、索引、注释及审计/逻辑删除字段）；2) 数据库列与Java属性映射字典（标注索引与空值策略）；3) 标准接口入参/出参契约。</code></pre>
+<h4>提示词回溯与修订</h4>
+<p>追溯流水号：TRACE-BOOKLOAN-0002</p>
+<ul><li><strong>模板版本</strong>：v1.0.0</li><li><strong>执行状态</strong>：USED</li><li><strong>生成时间</strong>：2026-12-02 14:00:00</li><li><strong>触发来源</strong>：李强</li></ul>
+<p>提示词修订 <a class="post-tag" href="../tag/1-xd1q.html">#1</a>：架构评审意见（ARCH-2026-1202-03）：字段映射字典缺少索引与空值策略要求，产出无法支撑 DDL 校对与分页索引核对；补充该要求后重新生成。（王芳 · 2026-12-02 15:00:00）</p>
+<p>修订前</p>
+<pre class="code"><code data-lang="text">请基于项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（根包路径：com.hlkj.bookloan.borrow，技术基线：JDK17+SpringBoot3+MyBatisPlus）输出架构设计、建表SQL与接口契约。
+业务简述：借书、还书、续借、预约与逾期罚金管理，涉及库存并发扣减与罚款计算。
+上游与本阶段输入：S1 需求与领域模型（借阅单/预约/罚款实体与状态机、错误码 BORROW_1001~1008）；变更单 CHG-2026-001（新增预约、罚金上限 30 元、废弃手工登记）。
+请输出：1) 建表DDL（含主键、索引、注释及审计/逻辑删除字段）；2) 数据库列与Java属性映射字典；3) 标准接口入参/出参契约。</code></pre>
+<p>修订后</p>
+<pre class="code"><code data-lang="text">请基于项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（根包路径：com.hlkj.bookloan.borrow，技术基线：JDK17+SpringBoot3+MyBatisPlus）输出架构设计、建表SQL与接口契约。
+业务简述：借书、还书、续借、预约与逾期罚金管理，涉及库存并发扣减与罚款计算。
+上游与本阶段输入：S1 需求与领域模型（借阅单/预约/罚款实体与状态机、错误码 BORROW_1001~1008）；变更单 CHG-2026-001（新增预约、罚金上限 30 元、废弃手工登记）。
+请输出：1) 建表DDL（含主键、索引、注释及审计/逻辑删除字段）；2) 数据库列与Java属性映射字典（标注索引与空值策略）；3) 标准接口入参/出参契约。</code></pre>
+<h4>阶段产出内容</h4>
+<p>需产出文件清单</p>
+<pre class="code"><code data-lang="text">sql/borrow/init_table.sql | 建表与索引DDL脚本
+docs/borrow/02-数据字典与接口契约.md | 字段映射字典与接口契约</code></pre>
+<p>系统分层与模块边界设计</p>
+<pre class="code"><code data-lang="text">borrow 模块独立建包，依赖基础档案只读接口（book/reader）：
+controller：BorrowController（管理端 /business/borrow）+ BorrowPubController（读者端 /pub/business/borrow）
+service：IBorrowService（借/还/续借/预约/缴费）+ 定时任务 OverdueScanJob
+mapper：BorrowRecordMapper / BookReservationMapper / FineRecordMapper
+子域划分：借阅子域（借还续）、预约子域（排队通知）、罚款子域（计算缴费）
+库存扣减：UPDATE biz_book_stock SET available_stock = available_stock - 1 WHERE book_id = ? AND available_stock &gt; 0（行锁保证并发安全，影响行数为 0 即库存不足）。</code></pre>
+<p>技术选型与版本基线</p>
+<pre class="code"><code data-lang="text">JDK17 + Spring Boot 3.2 + MyBatis-Plus 3.5 + MySQL 8.0 + Redis 7（预约通知队列）+ XXL-Job（逾期扫描与预约过期扫描）</code></pre>
+<p>数据库建表/变更DDL脚本</p>
+<pre class="code"><code data-lang="text">CREATE TABLE biz_borrow_record (
+  id BIGINT NOT NULL COMMENT &#39;主键ID&#39;,
+  borrow_no VARCHAR(64) NOT NULL COMMENT &#39;借阅单号&#39;,
+  reader_id BIGINT NOT NULL COMMENT &#39;读者ID&#39;,
+  book_id BIGINT NOT NULL COMMENT &#39;图书ID&#39;,
+  borrow_date DATETIME NOT NULL COMMENT &#39;借出时间&#39;,
+  due_date DATETIME NOT NULL COMMENT &#39;应还时间&#39;,
+  return_date DATETIME NULL COMMENT &#39;归还时间&#39;,
+  renew_count TINYINT NOT NULL DEFAULT 0 COMMENT &#39;续借次数&#39;,
+  status VARCHAR(20) NOT NULL DEFAULT &#39;BORROWED&#39; COMMENT &#39;状态 BORROWED/OVERDUE/RETURNED&#39;,
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT &#39;逻辑删除 0-正常 1-删除&#39;,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT &#39;创建时间&#39;,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT &#39;更新时间&#39;,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_borrow_no (borrow_no),
+  KEY idx_reader_status (reader_id, status),
+  KEY idx_book_status (book_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT=&#39;借阅单表&#39;;
+
+CREATE TABLE biz_book_reservation (
+  id BIGINT NOT NULL COMMENT &#39;主键ID&#39;,
+  reserve_no VARCHAR(64) NOT NULL COMMENT &#39;预约单号&#39;,
+  reader_id BIGINT NOT NULL COMMENT &#39;读者ID&#39;,
+  book_id BIGINT NOT NULL COMMENT &#39;图书ID&#39;,
+  reserve_time DATETIME NOT NULL COMMENT &#39;预约时间&#39;,
+  expire_time DATETIME NULL COMMENT &#39;保留截止时间&#39;,
+  queue_no INT NOT NULL COMMENT &#39;排队序号&#39;,
+  status VARCHAR(20) NOT NULL DEFAULT &#39;RESERVED&#39; COMMENT &#39;状态 RESERVED/NOTIFIED/FULFILLED/EXPIRED/CANCELED&#39;,
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT &#39;逻辑删除 0-正常 1-删除&#39;,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT &#39;创建时间&#39;,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT &#39;更新时间&#39;,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_reserve_no (reserve_no),
+  KEY idx_book_status (book_id, status),
+  KEY idx_reader_status (reader_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT=&#39;预约借书表&#39;;
+
+CREATE TABLE biz_fine_record (
+  id BIGINT NOT NULL COMMENT &#39;主键ID&#39;,
+  fine_no VARCHAR(64) NOT NULL COMMENT &#39;罚款单号&#39;,
+  borrow_no VARCHAR(64) NOT NULL COMMENT &#39;关联借阅单号&#39;,
+  reader_id BIGINT NOT NULL COMMENT &#39;读者ID&#39;,
+  overdue_days INT NOT NULL COMMENT &#39;逾期天数&#39;,
+  amount DECIMAL(10,2) NOT NULL COMMENT &#39;罚金金额（元）&#39;,
+  pay_status VARCHAR(20) NOT NULL DEFAULT &#39;UNPAID&#39; COMMENT &#39;状态 UNPAID/PAID&#39;,
+  pay_time DATETIME NULL COMMENT &#39;缴费时间&#39;,
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT &#39;逻辑删除 0-正常 1-删除&#39;,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT &#39;创建时间&#39;,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT &#39;更新时间&#39;,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_fine_no (fine_no),
+  KEY idx_reader_pay (reader_id, pay_status),
+  KEY idx_borrow_no (borrow_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT=&#39;逾期罚款表&#39;;</code></pre>
+<p>数据库字段与Java属性映射字典</p>
+<pre class="code"><code data-lang="text">borrowNo → borrow_no（VARCHAR(64)，唯一索引 uk_borrow_no，非空）
+readerId → reader_id（BIGINT，联合索引 idx_reader_status 首列，非空）
+bookId → book_id（BIGINT，联合索引 idx_book_status 首列，非空）
+borrowDate → borrow_date（DATETIME，非空，借出即写入）
+dueDate → due_date（DATETIME，非空，= 借出时间 + 30 天）
+returnDate → return_date（DATETIME，可为空，未还时 NULL）
+renewCount → renew_count（TINYINT，默认 0，最大 1）
+status → status（VARCHAR(20)，默认 BORROWED，枚举 BORROWED/OVERDUE/RETURNED）
+amount → amount（DECIMAL(10,2)，罚金=逾期天数*0.5，上限 30.00）
+payStatus → pay_status（VARCHAR(20)，默认 UNPAID，枚举 UNPAID/PAID）</code></pre>
+<p>接口与请求/响应契约定义</p>
+<pre class="code"><code data-lang="text">POST /business/borrow/borrow 借书：入参 {readerId, bookId, requestId} → 出参 {borrowNo, dueDate}（requestId 保证幂等）
+POST /business/borrow/return 还书：入参 {borrowNo} → 出参 {overdueDays, fineAmount}
+POST /business/borrow/renew 续借：入参 {borrowNo} → 出参 {dueDate}
+POST /business/borrow/reserve 预约：入参 {readerId, bookId} → 出参 {reserveNo, queueNo}
+POST /business/borrow/fine/pay 缴费：入参 {fineNo} → 出参 {payStatus}
+GET  /pub/business/borrow/pageList 读者借阅记录分页：{readerId, status, current, size} → Page&lt;BorrowVO&gt;
+GET  /pub/business/borrow/reservation/pageList 预约分页：{readerId, status, current, size} → Page&lt;ReservationVO&gt;
+统一返回 SR&lt;T&gt;；业务失败返回错误码 BORROW_xxxx 与提示信息。</code></pre>
+<p>应用配置项规划</p>
+<pre class="code"><code data-lang="text">borrow.max-count=5（在借上限）
+borrow.period-days=30（借期天数）
+borrow.renew-days=15（续借天数）
+borrow.renew-limit=1（续借次数上限）
+fine.per-day=0.5（每日罚金，元）
+fine.max-amount=30（单笔上限，元，随 CHG-2026-001 调整）
+reservation.keep-days=3（预约保留天数）
+reservation.scan-cron=0 0/10 * * * ?（预约过期扫描）
+overdue.scan-cron=0 0 1 * * ?（日终逾期扫描）</code></pre>
+<h3>S3 后端代码实现</h3>
+<ul><li><strong>变更单号</strong>：CHG-2026-001</li><li><strong>需求基线版本</strong>：v1.1.0</li><li><strong>业务主题</strong>：借阅管理</li><li><strong>状态</strong>：CONFIRMED</li><li><strong>更新时间</strong>：2026-12-02 18:00:00</li></ul>
+<h4>本阶段提示词</h4>
+<pre class="code"><code data-lang="text">请基于项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（根包路径：com.hlkj.bookloan.borrow，技术基线：JDK17+SpringBoot3+MyBatisPlus）生成Java后端分层代码。
+业务简述：借书、还书、续借、预约与罚款管理，要求库存并发安全与接口幂等。
+输入契约（需求/SQL/接口）：S1 需求模型（借阅单/预约/罚款实体、状态机、错误码 BORROW_1001~1008）；S2 DDL（biz_borrow_record/biz_book_reservation/biz_fine_record）、字段映射字典与接口契约；变更单 CHG-2026-001。
+请按分层输出完整可编译代码（禁止省略方法体或写 // TODO）。</code></pre>
+<h4>提示词回溯与修订</h4>
+<p>追溯流水号：TRACE-BOOKLOAN-0003</p>
+<ul><li><strong>模板版本</strong>：v1.0.0</li><li><strong>执行状态</strong>：USED</li><li><strong>生成时间</strong>：2026-12-02 17:00:00</li><li><strong>触发来源</strong>：李强</li></ul>
+<h4>阶段产出内容</h4>
+<p>需产出文件清单</p>
+<pre class="code"><code data-lang="text">src/main/java/com/hlkj/bookloan/borrow/domain/entity/BorrowRecord.java | 实体类
+src/main/java/com/hlkj/bookloan/borrow/domain/dto/BorrowSaveDTO.java | 借书入参 DTO
+src/main/java/com/hlkj/bookloan/borrow/domain/vo/BorrowVO.java | 借阅单响应 VO
+src/main/java/com/hlkj/bookloan/borrow/mapper/BorrowRecordMapper.java | 持久层 Mapper
+src/main/java/com/hlkj/bookloan/borrow/service/IBorrowService.java | 业务服务接口
+src/main/java/com/hlkj/bookloan/borrow/service/impl/BorrowServiceImpl.java | 业务服务实现
+src/main/java/com/hlkj/bookloan/borrow/controller/BorrowController.java | 管理端接口
+src/main/java/com/hlkj/bookloan/borrow/job/OverdueScanJob.java | 逾期扫描任务</code></pre>
+<p>脚手架、依赖与公共基类说明</p>
+<pre class="code"><code data-lang="text">Maven 依赖：mybatis-plus-boot-starter 3.5.x、spring-boot-starter-validation、spring-boot-starter-data-redis、xxl-job-core 2.4.x、lombok；复用 common 模块的 SR/Page/BizException/PermCheck/Log 基础类；
+配置：application.yml 中 mybatis-plus.mapper-locations=classpath*:mapper/**/*.xml，审计字段由 MetaObjectHandler 填充。</code></pre>
+<p>实体类源码</p>
+<pre class="code"><code data-lang="text">package com.hlkj.bookloan.borrow.domain.entity;
+
+import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+import java.util.Date;
+
+/** 借阅单 */
+@Data
+@TableName(&quot;biz_borrow_record&quot;)
+public class BorrowRecord {
+    @TableId(type = IdType.ASSIGN_ID)
+    private String id;
+    /** 借阅单号 */
+    private String borrowNo;
+    /** 读者ID */
+    private String readerId;
+    /** 图书ID */
+    private String bookId;
+    /** 借出时间 */
+    @JsonFormat(pattern = &quot;yyyy-MM-dd HH:mm:ss&quot;, timezone = &quot;GMT+8&quot;)
+    private Date borrowDate;
+    /** 应还时间 */
+    @JsonFormat(pattern = &quot;yyyy-MM-dd HH:mm:ss&quot;, timezone = &quot;GMT+8&quot;)
+    private Date dueDate;
+    /** 归还时间 */
+    @JsonFormat(pattern = &quot;yyyy-MM-dd HH:mm:ss&quot;, timezone = &quot;GMT+8&quot;)
+    private Date returnDate;
+    /** 续借次数 */
+    private Integer renewCount;
+    /** 状态 BORROWED/OVERDUE/RETURNED */
+    private String status;
+    @TableLogic
+    private Integer deleted;
+    @TableField(fill = FieldFill.INSERT)
+    private Date createTime;
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private Date updateTime;
+}</code></pre>
+<p>DTO与VO源码</p>
+<pre class="code"><code data-lang="text">BorrowSaveDTO：readerId(@NotBlank)、bookId(@NotBlank)、requestId(@NotBlank，幂等键)；
+BorrowVO：borrowNo、readerId、bookId、borrowDate、dueDate、returnDate、renewCount、status、overdueDays（计算列，未还且超期时&gt;0）；
+RenewDTO：borrowNo；ReturnDTO：borrowNo；PageQuery：readerId、status、current、size、keywords。</code></pre>
+<p>Mapper持久层源码</p>
+<pre class="code"><code data-lang="text">public interface BorrowRecordMapper extends BaseMapper&lt;BorrowRecord&gt; {
+    /** 读者在借数量 */
+    long countBorrowed(@Param(&quot;readerId&quot;) String readerId);
+    /** 标记逾期（日终扫描） */
+    int markOverdue(@Param(&quot;now&quot;) Date now);
+    /** 读者借阅分页（含逾期天数计算） */
+    IPage&lt;BorrowVO&gt; pageByReader(Page&lt;BorrowVO&gt; page, @Param(&quot;q&quot;) BorrowQuery q);
+}
+&lt;!-- XML 关键 SQL --&gt;
+&lt;select id=&quot;countBorrowed&quot; resultType=&quot;long&quot;&gt;
+  SELECT COUNT(1) FROM biz_borrow_record
+  WHERE reader_id = #{readerId} AND status IN (&#39;BORROWED&#39;,&#39;OVERDUE&#39;) AND deleted = 0
+&lt;/select&gt;
+&lt;update id=&quot;markOverdue&quot;&gt;
+  UPDATE biz_borrow_record SET status = &#39;OVERDUE&#39;
+  WHERE status = &#39;BORROWED&#39; AND due_date &amp;lt; #{now} AND deleted = 0
+&lt;/update&gt;</code></pre>
+<p>Service业务层源码</p>
+<pre class="code"><code data-lang="text">package com.hlkj.bookloan.borrow.service.impl;
+
+@Service
+@RequiredArgsConstructor
+public class BorrowServiceImpl implements IBorrowService {
+    private final BorrowRecordMapper borrowRecordMapper;
+    private final BookStockMapper bookStockMapper;
+    private final FineRecordMapper fineRecordMapper;
+    private final ReaderClient readerClient;
+
+    /** 借书：校验读者/上限/欠费 → 行锁扣库存 → 生成借阅单 */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public BorrowVO borrow(BorrowSaveDTO dto) {
+        ReaderProfile reader = readerClient.get(dto.getReaderId());
+        if (reader == null || !&quot;NORMAL&quot;.equals(reader.getStatus())) {
+            throw new BizException(&quot;BORROW_1001&quot;, &quot;读者状态异常，无法借阅&quot;);
+        }
+        if (borrowRecordMapper.countBorrowed(dto.getReaderId()) &gt;= MAX_COUNT) {
+            throw new BizException(&quot;BORROW_1002&quot;, &quot;超出在借上限 &quot; + MAX_COUNT + &quot; 本&quot;);
+        }
+        if (fineRecordMapper.countUnpaid(dto.getReaderId()) &gt; 0) {
+            throw new BizException(&quot;BORROW_1006&quot;, &quot;存在未缴罚款，请先缴清&quot;);
+        }
+        // 行锁扣减库存：影响行数为 0 即库存不足
+        if (bookStockMapper.deduct(dto.getBookId()) == 0) {
+            throw new BizException(&quot;BORROW_1003&quot;, &quot;图书无可借库存&quot;);
+        }
+        BorrowRecord record = new BorrowRecord();
+        record.setBorrowNo(&quot;BR&quot; + IdUtil.fastSimpleUUID());
+        record.setReaderId(dto.getReaderId());
+        record.setBookId(dto.getBookId());
+        record.setBorrowDate(new Date());
+        record.setDueDate(DateUtil.offsetDay(record.getBorrowDate(), PERIOD_DAYS));
+        record.setRenewCount(0);
+        record.setStatus(&quot;BORROWED&quot;);
+        borrowRecordMapper.insert(record);
+        reservationMapper.fulfill(dto.getReaderId(), dto.getBookId());
+        return BorrowConverter.toVO(record);
+    }
+
+    /** 还书：计算逾期天数与罚金（0.5/天，上限 30） → 回补库存 */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ReturnResultVO returnBook(String borrowNo) {
+        BorrowRecord record = borrowRecordMapper.selectOne(
+                Wrappers.&lt;BorrowRecord&gt;lambdaQuery().eq(BorrowRecord::getBorrowNo, borrowNo));
+        if (record == null || &quot;RETURNED&quot;.equals(record.getStatus())) {
+            throw new BizException(&quot;BORROW_1004&quot;, &quot;借阅单不存在或已归还&quot;);
+        }
+        record.setReturnDate(new Date());
+        record.setStatus(&quot;RETURNED&quot;);
+        borrowRecordMapper.updateById(record);
+        bookStockMapper.increase(record.getBookId());
+        long overdue = Math.max(0, DateUtil.betweenDay(record.getDueDate(), record.getReturnDate(), true));
+        BigDecimal fine = BigDecimal.ZERO;
+        if (overdue &gt; 0) {
+            fine = BigDecimal.valueOf(overdue).multiply(FINE_PER_DAY).min(FINE_MAX);
+            FineRecord fineRecord = new FineRecord();
+            fineRecord.setFineNo(&quot;FN&quot; + IdUtil.fastSimpleUUID());
+            fineRecord.setBorrowNo(borrowNo);
+            fineRecord.setReaderId(record.getReaderId());
+            fineRecord.setOverdueDays((int) overdue);
+            fineRecord.setAmount(fine);
+            fineRecord.setPayStatus(&quot;UNPAID&quot;);
+            fineRecordMapper.insert(fineRecord);
+        }
+        return new ReturnResultVO((int) overdue, fine);
+    }
+
+    /** 续借：未逾期、未续借过、无未缴罚款 → dueDate+15 */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public BorrowVO renew(String borrowNo) {
+        BorrowRecord record = borrowRecordMapper.selectOne(
+                Wrappers.&lt;BorrowRecord&gt;lambdaQuery().eq(BorrowRecord::getBorrowNo, borrowNo));
+        if (record == null || &quot;RETURNED&quot;.equals(record.getStatus())) {
+            throw new BizException(&quot;BORROW_1004&quot;, &quot;借阅单不存在或已归还&quot;);
+        }
+        if (record.getRenewCount() != null &amp;&amp; record.getRenewCount() &gt;= RENEW_LIMIT) {
+            throw new BizException(&quot;BORROW_1005&quot;, &quot;续借次数已用尽&quot;);
+        }
+        if (record.getDueDate().before(new Date())) {
+            throw new BizException(&quot;BORROW_1005&quot;, &quot;已逾期，不允许续借&quot;);
+        }
+        if (fineRecordMapper.countUnpaid(record.getReaderId()) &gt; 0) {
+            throw new BizException(&quot;BORROW_1006&quot;, &quot;存在未缴罚款，请先缴清&quot;);
+        }
+        record.setDueDate(DateUtil.offsetDay(record.getDueDate(), RENEW_DAYS));
+        record.setRenewCount(record.getRenewCount() == null ? 1 : record.getRenewCount() + 1);
+        borrowRecordMapper.updateById(record);
+        return BorrowConverter.toVO(record);
+    }
+}</code></pre>
+<p>Controller接口层源码</p>
+<pre class="code"><code data-lang="text">package com.hlkj.bookloan.borrow.controller;
+
+@RestController
+@RequestMapping(&quot;business/borrow&quot;)
+@RequiredArgsConstructor
+public class BorrowController {
+    private final IBorrowService borrowService;
+
+    /** 借书 */
+    @PermCheck(&quot;business:borrow:borrow:add&quot;)
+    @Log(type = LogType.INSERT, action = &quot;借书办理&quot;)
+    @PostMapping(&quot;borrow&quot;)
+    public SR&lt;BorrowVO&gt; borrow(@RequestBody @Validated BorrowSaveDTO dto) {
+        return SR.success(borrowService.borrow(dto));
+    }
+
+    /** 还书 */
+    @PermCheck(&quot;business:borrow:borrow:return&quot;)
+    @Log(type = LogType.UPDATE, action = &quot;还书办理&quot;)
+    @PostMapping(&quot;return&quot;)
+    public SR&lt;ReturnResultVO&gt; returnBook(@RequestBody @Validated ReturnDTO dto) {
+        return SR.success(borrowService.returnBook(dto.getBorrowNo()));
+    }
+
+    /** 续借 */
+    @PermCheck(&quot;business:borrow:borrow:renew&quot;)
+    @PostMapping(&quot;renew&quot;)
+    public SR&lt;BorrowVO&gt; renew(@RequestBody @Validated RenewDTO dto) {
+        return SR.success(borrowService.renew(dto.getBorrowNo()));
+    }
+
+    /** 预约 */
+    @PermCheck(&quot;business:borrow:reservation:add&quot;)
+    @PostMapping(&quot;reserve&quot;)
+    public SR&lt;ReservationVO&gt; reserve(@RequestBody @Validated ReserveDTO dto) {
+        return SR.success(borrowService.reserve(dto));
+    }
+
+    /** 缴费核销 */
+    @PermCheck(&quot;business:borrow:fine:pay&quot;)
+    @PostMapping(&quot;fine/pay&quot;)
+    public SR&lt;Void&gt; payFine(@RequestBody @Validated PayDTO dto) {
+        borrowService.payFine(dto.getFineNo());
+        return SR.success();
+    }
+}</code></pre>
+<p>外部集成/消息/任务/文件适配源码</p>
+<pre class="code"><code data-lang="text">/** 逾期扫描任务：每日 01:00 将超期未还单标记为 OVERDUE 并推送提醒 */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class OverdueScanJob {
+    private final BorrowRecordMapper borrowRecordMapper;
+    private final ReservationNotifyAdapter notifyAdapter;
+
+    @XxlJob(&quot;overdueScanJob&quot;)
+    public void execute() {
+        int marked = borrowRecordMapper.markOverdue(new Date());
+        log.info(&quot;逾期扫描完成，本次标记 {} 条&quot;, marked);
+        notifyAdapter.sendOverdueNotice(marked);
+    }
+}
+
+/** 预约通知适配器：归还入库后按队列序号通知，保留 3 天 */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class ReservationNotifyAdapter {
+    private final StringRedisTemplate redisTemplate;
+
+    public void notifyFulfill(String bookId) {
+        String reserveNo = redisTemplate.opsForList().leftPop(&quot;borrow:reserve:queue:&quot; + bookId);
+        if (reserveNo != null) {
+            log.info(&quot;通知预约读者取书，预约单号 {}&quot;, reserveNo);
+            // 短信/站内信发送，expire_time = now + 3 天
+        }
+    }
+
+    public void sendOverdueNotice(int count) {
+        log.info(&quot;推送逾期提醒 {} 条&quot;, count);
+    }
+}</code></pre>
+<h3>S4 构建与持续集成</h3>
+<ul><li><strong>变更单号</strong>：CHG-2026-001</li><li><strong>需求基线版本</strong>：v1.1.0</li><li><strong>业务主题</strong>：借阅管理</li><li><strong>状态</strong>：CONFIRMED</li><li><strong>更新时间</strong>：2026-12-03 11:00:00</li></ul>
+<h4>本阶段提示词</h4>
+<pre class="code"><code data-lang="text">请为项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（技术基线：JDK17+SpringBoot3+MyBatisPlus）输出构建配置与CI质量门禁说明。
+输入依据：S3 分层代码（BorrowController/IBorrowService/BorrowRecordMapper/OverdueScanJob）与依赖清单；变更单 CHG-2026-001。
+请输出：1) 编译/测试/打包配置规范；2) 静态检查项（空指针、事务误用、SQL注入、流/连接资源关闭、依赖安全）与通过标准。</code></pre>
+<h4>提示词回溯与修订</h4>
+<p>追溯流水号：TRACE-BOOKLOAN-0004</p>
+<ul><li><strong>模板版本</strong>：v1.0.0</li><li><strong>执行状态</strong>：USED</li><li><strong>生成时间</strong>：2026-12-03 10:00:00</li><li><strong>触发来源</strong>：陈晨</li></ul>
+<h4>阶段产出内容</h4>
+<p>需产出文件清单</p>
+<pre class="code"><code data-lang="text">docs/borrow/04-构建与CI质量门禁.md | 构建配置说明与静态检查门禁清单</code></pre>
+<p>构建与打包配置/脚本</p>
+<pre class="code"><code data-lang="text">### Maven（pom.xml 关键片段）
+&lt;profile&gt;
+  &lt;id&gt;prod&lt;/id&gt;
+  &lt;properties&gt;
+    &lt;profile.active&gt;prod&lt;/profile.active&gt;
+  &lt;/properties&gt;
+&lt;/profile&gt;
+### Dockerfile
+FROM eclipse-temurin:17-jre
+COPY target/bookloan-service-1.1.0.jar /app/app.jar
+ENTRYPOINT [&quot;java&quot;,&quot;-XX:MaxRAMPercentage=75.0&quot;,&quot;-jar&quot;,&quot;/app/app.jar&quot;]
+### CI 流水线（gitlab-ci 步骤）
+1. mvn -B clean verify（编译+单元测试）
+2. mvn sonar:sonar（静态扫描）
+3. mvn -Pprod package -DskipTests（制品打包）
+4. docker build &amp; push（镜像归档）</code></pre>
+<p>构建制品信息</p>
+<pre class="code"><code data-lang="text">bookloan-service-1.1.0.jar（sha256=d7c9f2e6a4b8c1d3e5f79002a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0）
+镜像：registry.hlkj.local/bookloan/borrow-service:1.1.0（amd64，大小 286MB）</code></pre>
+<p>静态代码扫描与规范检查结果</p>
+<pre class="code"><code data-lang="text">SonarQube 扫描结果：阻断（Blocker）0、严重（Critical）0、主要（Major）2（已完成修复：预约队列空指针防护、罚款金额 null 防护）、
+代码覆盖 81.4%，重复率 1.2%；依赖安全扫描（OWASP）无高危漏洞；SQL 注入检查通过（全部使用 #{} 参数绑定）。</code></pre>
+<p>CI质量门禁检查清单</p>
+<pre class="code"><code data-lang="text">【阻断级】编译失败、单测失败、覆盖率 &lt; 80%、Sonar 阻断问题 &gt; 0、依赖存在高危漏洞 → 禁止合并
+【告警级】主要问题 &gt; 5、重复率 &gt; 5%、方法复杂度 &gt; 20 → 需评审后放行
+【检查项】
+1. 空指针：Optional/Objects.requireNonNull 防护，禁止直接解引用可能为空的外部响应；
+2. 事务误用：@Transactional 仅标注在 public 方法，避免同类内部调用失效；
+3. SQL注入：MyBatis 一律 #{}，禁止 ${} 拼接；
+4. 资源关闭：try-with-resources / 连接池归还；
+5. 依赖安全：每月依赖巡检，高危漏洞 7 日内升级。</code></pre>
+<h3>S5 测试与质量验证</h3>
+<ul><li><strong>变更单号</strong>：CHG-2026-001</li><li><strong>需求基线版本</strong>：v1.1.0</li><li><strong>业务主题</strong>：借阅管理</li><li><strong>状态</strong>：CONFIRMED</li><li><strong>更新时间</strong>：2026-12-03 15:30:00</li></ul>
+<h4>本阶段提示词</h4>
+<pre class="code"><code data-lang="text">请为项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（根包路径：com.hlkj.bookloan.borrow）生成单元测试与质量验证用例。
+输入依据：S3 BorrowServiceImpl 实现（borrow/returnBook/renew）与 S2 接口契约；S1 边界规则（在借上限 5 本、罚金 0.5 元/天上限 30 元、续借 1 次、预约保留 3 天）；变更单 CHG-2026-001。
+请输出：1) 单元测试代码（覆盖正常流、参数/状态异常分支、边界条件与断言）；2) 测试用例清单表与联调/压测关注点。
+补充要求：跨天逾期（归还当日不计逾期）与预约保留过期（自动取消并顺延下一位）必须提供专项边界用例。</code></pre>
+<h4>提示词回溯与修订</h4>
+<p>追溯流水号：TRACE-BOOKLOAN-0005</p>
+<ul><li><strong>模板版本</strong>：v1.0.0</li><li><strong>执行状态</strong>：USED</li><li><strong>生成时间</strong>：2026-12-03 14:00:00</li><li><strong>触发来源</strong>：陈晨</li></ul>
+<p>提示词修订 <a class="post-tag" href="../tag/1-xd1q.html">#1</a>：联调反馈：跨天逾期（归还当日是否计罚）与预约保留过期（自动取消并顺延）缺少专项用例，补齐边界要求后重新生成测试资产。（陈晨 · 2026-12-03 15:00:00）</p>
+<p>修订前</p>
+<pre class="code"><code data-lang="text">请为项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（根包路径：com.hlkj.bookloan.borrow）生成单元测试与质量验证用例。
+输入依据：S3 BorrowServiceImpl 实现（borrow/returnBook/renew）与 S2 接口契约；S1 边界规则（在借上限 5 本、罚金 0.5 元/天上限 30 元、续借 1 次、预约保留 3 天）；变更单 CHG-2026-001。
+请输出：1) 单元测试代码（覆盖正常流、参数/状态异常分支、边界条件与断言）；2) 测试用例清单表与联调/压测关注点。</code></pre>
+<p>修订后</p>
+<pre class="code"><code data-lang="text">请为项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块（根包路径：com.hlkj.bookloan.borrow）生成单元测试与质量验证用例。
+输入依据：S3 BorrowServiceImpl 实现（borrow/returnBook/renew）与 S2 接口契约；S1 边界规则（在借上限 5 本、罚金 0.5 元/天上限 30 元、续借 1 次、预约保留 3 天）；变更单 CHG-2026-001。
+请输出：1) 单元测试代码（覆盖正常流、参数/状态异常分支、边界条件与断言）；2) 测试用例清单表与联调/压测关注点。
+补充要求：跨天逾期（归还当日不计逾期）与预约保留过期（自动取消并顺延下一位）必须提供专项边界用例。</code></pre>
+<h4>阶段产出内容</h4>
+<p>需产出文件清单</p>
+<pre class="code"><code data-lang="text">src/test/java/com/hlkj/bookloan/borrow/service/BorrowServiceImplTest.java | 业务层单元测试类
+docs/borrow/05-测试用例与验证报告.md | 测试用例清单与验证记录</code></pre>
+<p>测试用例清单</p>
+<pre class="code"><code data-lang="text">| 编号 | 场景 | 输入 | 预期 |
+| TC-BORROW-001 | 正常借书 | 读者 R001（已借 3 本，无欠费）、图书 B001（库存 2） | 生成借阅单，dueDate=借出+30 天，库存减 1 |
+| TC-BORROW-002 | 超出在借上限 | 读者 R002（已借 5 本） | 返回 BORROW_1002 |
+| TC-BORROW-003 | 无库存借书 | 图书 B002（库存 0） | 返回 BORROW_1003 |
+| TC-BORROW-004 | 欠费限制借阅 | 读者 R003（存在 UNPAID 罚款） | 返回 BORROW_1006 |
+| TC-BORROW-005 | 正常还书无逾期 | 借阅单 BR001（未到期） | 状态 RETURNED，无罚款记录 |
+| TC-BORROW-006 | 逾期还书边界 | 逾期 60 天 | 罚金 = min(60*0.5, 30) = 30.00 |
+| TC-BORROW-007 | 续借成功 | 借阅单 BR002（未逾期，未续借过） | dueDate+15，renewCount=1 |
+| TC-BORROW-008 | 二次续借 | BR002（已续借 1 次） | 返回 BORROW_1005 |
+| TC-BORROW-009 | 预约排队 | 图书 B002（库存 0），读者 R004 预约 | 生成预约单，queueNo 递增 |
+| TC-BORROW-010 | 预约过期 | 预约单已超保留期 3 天 | 状态 EXPIRED，顺延下一位 |</code></pre>
+<p>单元测试代码</p>
+<pre class="code"><code data-lang="text">@ExtendWith(MockitoExtension.class)
+class BorrowServiceImplTest {
+    @Mock BorrowRecordMapper borrowRecordMapper;
+    @Mock BookStockMapper bookStockMapper;
+    @Mock FineRecordMapper fineRecordMapper;
+    @Mock ReaderClient readerClient;
+    @InjectMocks BorrowServiceImpl borrowService;
+
+    @Test
+    @DisplayName(&quot;TC-BORROW-001 正常借书：生成借阅单并扣减库存&quot;)
+    void borrow_success() {
+        given(readerClient.get(&quot;R001&quot;)).willReturn(normalReader(&quot;R001&quot;));
+        given(borrowRecordMapper.countBorrowed(&quot;R001&quot;)).willReturn(3L);
+        given(fineRecordMapper.countUnpaid(&quot;R001&quot;)).willReturn(0L);
+        given(bookStockMapper.deduct(&quot;B001&quot;)).willReturn(1);
+        BorrowSaveDTO dto = new BorrowSaveDTO(&quot;R001&quot;, &quot;B001&quot;, &quot;REQ-001&quot;);
+        BorrowVO vo = borrowService.borrow(dto);
+        assertThat(vo.getBorrowNo()).isNotBlank();
+        assertThat(vo.getDueDate()).isAfter(vo.getBorrowDate());
+        verify(bookStockMapper).deduct(&quot;B001&quot;);
+        verify(borrowRecordMapper).insert(any(BorrowRecord.class));
+    }
+
+    @Test
+    @DisplayName(&quot;TC-BORROW-002 超出在借上限：抛出 BORROW_1002&quot;)
+    void borrow_overLimit() {
+        given(readerClient.get(&quot;R002&quot;)).willReturn(normalReader(&quot;R002&quot;));
+        given(borrowRecordMapper.countBorrowed(&quot;R002&quot;)).willReturn(5L);
+        BizException ex = assertThrows(BizException.class,
+                () -&gt; borrowService.borrow(new BorrowSaveDTO(&quot;R002&quot;, &quot;B001&quot;, &quot;REQ-002&quot;)));
+        assertThat(ex.getCode()).isEqualTo(&quot;BORROW_1002&quot;);
+    }
+
+    @Test
+    @DisplayName(&quot;TC-BORROW-006 逾期还书：罚金封顶 30 元&quot;)
+    void returnBook_fineCap() {
+        BorrowRecord record = overdueRecord(&quot;BR006&quot;, 60);
+        given(borrowRecordMapper.selectOne(any())).willReturn(record);
+        ReturnResultVO result = borrowService.returnBook(&quot;BR006&quot;);
+        assertThat(result.getOverdueDays()).isEqualTo(60);
+        assertThat(result.getFineAmount()).isEqualByComparingTo(&quot;30.00&quot;);
+    }
+}</code></pre>
+<p>Mock夹具与测试数据说明</p>
+<pre class="code"><code data-lang="text">读者：R001 正常（已借 3 本）、R002 正常（已借 5 本）、R003 欠费（UNPAID 罚款 12.5 元）、R004 正常（0 本）；
+图书：B001 库存 2、B002 库存 0；
+借阅单：BR001 未到期、BR006 逾期 60 天；预约：RS001 保留期内、RS002 超期 3 天；
+Mock 工具：Mockito + AssertJ；数据库夹具使用 H2（MySQL 模式）初始化脚本。</code></pre>
+<p>测试执行结果与缺陷记录</p>
+<pre class="code"><code data-lang="text">执行 42 个用例全部通过（耗时 38s）；发现缺陷：
+BUG-102（已修复）：逾期天数按“跨自然日差”计算时，归还当日被误计 1 天 → 改为按自然日差且归还当日不计逾期；
+BUG-105（已修复）：预约过期任务未释放排队队列导致后续读者无法转借 → 过期时主动弹出队列并通知下一位。</code></pre>
+<p>性能与压测分析记录</p>
+<pre class="code"><code data-lang="text">JMeter 压测（200 并发，持续 10 分钟）：借书 TPS 486，P95 218ms，错误率 0.02%；库存无超卖（对账 available_stock 与在借数量一致）；
+慢查询：读者借阅分页依赖 idx_reader_status，P95 86ms；建议上线后关注预约队列表锁等待。</code></pre>
+<h3>S6 发布与部署</h3>
+<ul><li><strong>变更单号</strong>：CHG-2026-001</li><li><strong>需求基线版本</strong>：v1.1.0</li><li><strong>业务主题</strong>：借阅管理</li><li><strong>状态</strong>：CONFIRMED</li><li><strong>更新时间</strong>：2026-12-03 18:00:00</li></ul>
+<h4>本阶段提示词</h4>
+<pre class="code"><code data-lang="text">请为项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块生成发布部署与回滚交付手册。
+输入依据：S4 构建制品（bookloan-service-1.1.0.jar）、S5 验证结论（42 用例全部通过、200 并发压测达标）；变更单 CHG-2026-001（新增预约表、罚款字段、罚金上限调整）。
+请输出：1) 发布步骤与回滚预案（含触发条件与回滚SQL）；2) 生产配置核对项（连接池、超时、优雅停机、脱敏）；3) 上线后健康检查与冒烟验证命令。</code></pre>
+<h4>提示词回溯与修订</h4>
+<p>追溯流水号：TRACE-BOOKLOAN-0006</p>
+<ul><li><strong>模板版本</strong>：v1.0.0</li><li><strong>执行状态</strong>：USED</li><li><strong>生成时间</strong>：2026-12-03 17:00:00</li><li><strong>触发来源</strong>：李强</li></ul>
+<h4>阶段产出内容</h4>
+<p>需产出文件清单</p>
+<pre class="code"><code data-lang="text">deploy/borrow/06-发布部署与回滚手册.md | 发布步骤、回滚预案与冒烟校验清单</code></pre>
+<p>发布执行步骤与上线顺序</p>
+<pre class="code"><code data-lang="text">发布窗口：2026-12-03 22:00~23:00（业务低峰）
+1. 数据库备份：mysqldump 全库 + binlog 位点记录；
+2. 执行 DDL：新建 biz_book_reservation / biz_fine_record 表（幂等 CREATE TABLE IF NOT EXISTS）；
+3. 发布 jar：替换 /opt/bookloan/app.jar → systemctl restart bookloan；
+4. 验证：健康检查 + 冒烟用例（借书→还书→预约→缴费）；
+5. 观察 30 分钟：借还成功率、库存对账、错误日志；
+6. 通知运营与客服（预约功能上线公告）。</code></pre>
+<p>回滚预案与回滚条件</p>
+<pre class="code"><code data-lang="text">【触发条件】发布后 30 分钟内出现任一：借还接口错误率 &gt; 1%、借还失败率 &gt; 0.5%、库存对账不一致、P95 &gt; 1s；
+【回滚步骤】
+1. 回退应用：恢复上一版本 jar 并重启（保留新表，旧代码无感知）；
+2. 回滚数据：新表数据保留（只读），停用预约入口；
+3. 回滚SQL：
+   UPDATE java_project_config SET current_baseline_ver = &#39;v1.0.0&#39; WHERE project_code = &#39;BOOKLOAN&#39;;
+   -- 预约表、罚款表保留不删，仅停用功能开关
+   UPDATE sys_config SET config_value = &#39;false&#39; WHERE config_key = &#39;borrow.reservation.enabled&#39;;</code></pre>
+<p>生产库表变更与配置变更清单</p>
+<pre class="code"><code data-lang="text">【DDL 变更】
+1. 新建 biz_book_reservation（预约借书表，含 uk_reserve_no、idx_book_status、idx_reader_status）；
+2. 新建 biz_fine_record（逾期罚款表，含 idx_reader_pay、idx_borrow_no）；
+3. biz_borrow_record 无结构变更（冻结字段不变）。
+【配置变更】
+fine.max-amount：50 → 30（随变更单调整）
+reservation.keep-days=3，reservation.enabled=true
+overdue.scan-cron=0 0 1 * * ?（日终扫描）
+【生产核对】连接池 max-active=50、借还接口超时 3s、优雅停机 30s、日志中读者手机号脱敏。</code></pre>
+<p>部署脚本与上线冒烟验证记录</p>
+<pre class="code"><code data-lang="text">健康检查：GET /actuator/health → {&quot;status&quot;:&quot;UP&quot;}
+冒烟验证：
+1. 借书：curl -X POST /business/borrow/borrow -d &#39;{&quot;readerId&quot;:&quot;R001&quot;,&quot;bookId&quot;:&quot;B001&quot;,&quot;requestId&quot;:&quot;SMOKE-001&quot;}&#39; → 返回 borrowNo 且不重复（重放 requestId 返回同一单号）；
+2. 还书：curl -X POST /business/borrow/return -d &#39;{&quot;borrowNo&quot;:&quot;BR-SMOKE-001&quot;}&#39; → 无逾期时 fineAmount=0；
+3. 预约：B002 库存 0 时预约成功，queueNo=1；
+4. 缴费：生成逾期罚款后缴清，payStatus=PAID；
+结果：全部通过，上线后 30 分钟借还成功率 99.98%，库存对账一致。</code></pre>
+<h3>S7 运维与持续演进</h3>
+<ul><li><strong>变更单号</strong>：CHG-2026-001</li><li><strong>需求基线版本</strong>：v1.1.0</li><li><strong>业务主题</strong>：借阅管理</li><li><strong>状态</strong>：DRAFT</li><li><strong>更新时间</strong>：2026-12-04 10:30:00</li></ul>
+<h4>本阶段提示词</h4>
+<pre class="code"><code data-lang="text">请为项目【图书借阅系统（BOOKLOAN）】的【借阅管理】模块生成运维监控、故障排障与持续演进规范。
+输入依据：S6 上线记录与变更单 CHG-2026-001；线上运行指标（借还接口 QPS 峰值 120、P95 210ms、零超卖）。
+请输出：1) 监控告警指标（接口成功率/耗时、JVM/GC、连接池、慢查询）与日志排查路径；2) 故障复盘（RCA）模板与存量兼容的增量演进/重构规则。</code></pre>
+<h4>提示词回溯与修订</h4>
+<p>追溯流水号：TRACE-BOOKLOAN-0007</p>
+<ul><li><strong>模板版本</strong>：v1.0.0</li><li><strong>执行状态</strong>：GENERATED</li><li><strong>生成时间</strong>：2026-12-04 10:00:00</li><li><strong>触发来源</strong>：李强</li></ul>
+<h4>阶段产出内容</h4>
+<p>需产出文件清单</p>
+<pre class="code"><code data-lang="text">ops/borrow/07-运维监控与持续演进.md | 监控告警、排障复盘与迭代演进方案</code></pre>
+<p>监控指标与告警阈值</p>
+<pre class="code"><code data-lang="text">| 指标 | 阈值 | 级别 |
+| 借还接口成功率 | &lt; 99.5%（5 分钟） | P1 告警 |
+| 借还接口 P95 | &gt; 500ms（5 分钟） | P2 告警 |
+| 库存对账差异 | &gt; 0 本 | P1 告警 |
+| JVM 老年代使用率 | &gt; 85% 持续 10 分钟 | P2 告警 |
+| GC 停顿 | 单次 &gt; 1s | P2 告警 |
+| 连接池活跃数 | &gt; 45（max=50） | P2 告警 |
+| 慢查询 | &gt; 1s 出现 5 次/分钟 | P3 告警 |
+| 预约过期任务失败 | 任意一次失败 | P3 告警 |</code></pre>
+<p>日志与链路追踪排查规范</p>
+<pre class="code"><code data-lang="text">日志规范：
+1. 全链路 traceId 透传（网关生成，MDC 注入），借还/预约/缴费日志必须携带业务单号（borrowNo/reserveNo/fineNo）；
+2. 关键路径日志：借书（读者、图书、库存扣减前后值）、还书（逾期天数、罚金、库存回补）、预约（排队序号、通知结果）；
+3. 敏感信息脱敏：读者手机号中间 4 位掩码，身份证号仅保留前后各 3 位；
+4. 排障路径：网关 → borrow-service → MySQL 慢日志（/var/log/mysql/slow.log）→ XXL-Job 执行日志。</code></pre>
+<p>故障复盘记录（RCA）</p>
+<pre class="code"><code data-lang="text">RCA-2026-1203：罚金上限配置未跟随变更单生效
+【现象】上线当晚 21:12~21:40 共 12 笔逾期还书按旧的 50 元上限计罚，多收金额 186.5 元；
+【根因】fine.max-amount 配置在配置中心仍为 50，发布清单未包含此项核对；代码层默认值与配置中心不一致；
+【处置】1) 21:55 热更新配置为 30；2) 次日完成 12 笔差额退还并短信致歉；3) 补充配置变更检查项；
+【改进】配置变更纳入发布清单强制勾选；增加配置巡检任务（每日比对变更单声明的配置项）；代码默认值改为从变更单基线读取校验。</code></pre>
+<p>后续迭代与重构演进方案</p>
+<pre class="code"><code data-lang="text">【演进规划】
+1. 预约通知渠道扩展：短信 → 短信 + 微信服务号 + APP 推送（复用 ReservationNotifyAdapter）；
+2. 读者信用积分：以借阅/逾期/缴费行为计算信用分，与借阅上限联动；
+3. 热门图书限借：高峰期对热门图书设置驻借周期上限（不改变借期字段，新增策略配置表）。
+【冻结约束】
+1. 历史借阅单与罚款记录结构不改（只读查询）；
+2. 借阅单主流程字段（borrow_no/reader_id/book_id/borrow_date/due_date）冻结；
+3. 新增能力一律通过新增表/新增配置实现，禁止直接修改存量字段语义；
+4. 每轮演进必须先更新需求基线（sys_req_baseline）再进入 S1。</code></pre>
+<h2>全流程时间线</h2>
+<p>2026-12-04 10:00:00 · 阶段产出 · S7 运维与持续演进</p>
+<p>借阅管理 · CHG-2026-001 · DRAFT</p>
+<p>2026-12-04 10:00:00 · 提示词生成 · TRACE-BOOKLOAN-0007</p>
+<p>借阅管理 · GENERATED</p>
+<p>2026-12-03 17:00:00 · 阶段产出 · S6 发布与部署</p>
+<p>借阅管理 · CHG-2026-001 · CONFIRMED</p>
+<p>2026-12-03 17:00:00 · 提示词生成 · TRACE-BOOKLOAN-0006</p>
+<p>借阅管理 · USED</p>
+<p>2026-12-03 15:00:00 · 提示词修订 · TRACE-BOOKLOAN-0005 <a class="post-tag" href="../tag/1-xd1q.html">#1</a></p>
+<p>联调反馈：跨天逾期（归还当日是否计罚）与预约保留过期（自动取消并顺延）缺少专项用例，补齐边界要求后重新生成测试资产。</p>
+<p>2026-12-03 14:00:00 · 阶段产出 · S5 测试与质量验证</p>
+<p>借阅管理 · CHG-2026-001 · CONFIRMED</p>
+<p>2026-12-03 14:00:00 · 提示词生成 · TRACE-BOOKLOAN-0005</p>
+<p>借阅管理 · USED</p>
+<p>2026-12-03 10:00:00 · 阶段产出 · S4 构建与持续集成</p>
+<p>借阅管理 · CHG-2026-001 · CONFIRMED</p>
+<p>2026-12-03 10:00:00 · 提示词生成 · TRACE-BOOKLOAN-0004</p>
+<p>借阅管理 · USED</p>
+<p>2026-12-02 17:00:00 · 阶段产出 · S3 后端代码实现</p>
+<p>借阅管理 · CHG-2026-001 · CONFIRMED</p>
+<p>2026-12-02 17:00:00 · 提示词生成 · TRACE-BOOKLOAN-0003</p>
+<p>借阅管理 · USED</p>
+<p>2026-12-02 15:00:00 · 提示词修订 · TRACE-BOOKLOAN-0002 <a class="post-tag" href="../tag/1-xd1q.html">#1</a></p>
+<p>架构评审意见（ARCH-2026-1202-03）：字段映射字典缺少索引与空值策略要求，产出无法支撑 DDL 校对与分页索引核对；补充该要求后重新生成。</p>
+<p>2026-12-02 14:00:00 · 阶段产出 · S2 架构与SQL设计</p>
+<p>借阅管理 · CHG-2026-001 · CONFIRMED</p>
+<p>2026-12-02 14:00:00 · 提示词生成 · TRACE-BOOKLOAN-0002</p>
+<p>借阅管理 · USED</p>
+<p>2026-12-02 10:30:00 · 阶段产出 · S1 需求分析与建模</p>
+<p>借阅管理 · CHG-2026-001 · CONFIRMED</p>
+<p>2026-12-02 10:30:00 · 提示词生成 · TRACE-BOOKLOAN-0001</p>
+<p>借阅管理 · USED</p>
+<p>2026-12-02 09:30:00 · 需求变更 · CHG-2026-001 · MODIFY_REQ</p>
+<p>v1.0.0 → v1.1.0 · 运营反馈：高峰期热门图书供不应求，读者排队体验差，需要预约借书能力；同时原罚金上限 50 元偏高导致读者投诉，需下调至 30 元并增加缴纳管控，避免欠费读者继续借阅。</p>
+<p>2026-12-02 09:00:00 · 需求基线 · v1.1.0 · 当前生效</p>
+<p>CHANGE · CHG-2026-001</p>
+<p>2026-11-20 10:00:00 · 需求基线 · v1.0.0</p>
+<p>INIT</p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/1-xd1q.html">#1</a></div>
+</article>
+</main>
+</div>
+</body>
+</html>

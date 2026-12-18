@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>#索引 · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<h2 class="page-title">#索引 <span class="count">3 篇</span></h2>
+<article class="post">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title"><a href="../post/20261218-0k53.html">标签与反向链接</a></h2>
+<div class="post-body">
+<h2>标签的两种来源</h2>
+<ul><li><strong>frontmatter</strong> 中的 <code>tags:</code> 字段（支持数组或逗号分隔）</li><li>正文中的 <code>#标签</code> 写法</li></ul>
+<pre class="code"><code data-lang="yaml">---
+tags: [方法, 索引, 示例]
+---</code></pre>
+<h2>标签筛选</h2>
+<p>左侧栏「标签」面板列出全部标签及出现次数，点击即可筛选。
+支持多选，语义为 <strong>AND</strong>（笔记必须同时包含所有选中标签才会显示在文件树中）。</p>
+<p>当前示例笔记使用的标签：</p>
+<ul><li><code>#索引</code> — 枢纽类文档</li><li><code>#方法</code> — 可复用的做法</li><li><code>#示例</code> — 演示数据</li></ul>
+<h2>反向链接</h2>
+<p>「反向链接」面板回答的问题是：<strong>哪些文档链接到了本文</strong>。</p>
+<p>本文被以下文档引用：</p>
+<ul><li><a class="post-link" href="../post/20261217-frxg.html">项目索引</a>（项目 / 项目索引.md）</li><li><a class="post-link" href="../post/20261217-u4yh.html">技术选型</a></li></ul>
+<p>因此打开 <a class="post-link" href="../post/20261217-u4yh.html">技术选型</a> 时，它的右侧栏会出现「标签与反向链接」这一条。</p>
+<blockquote><p>[!TIP]
+双链目标重名时，应用会优先选择与当前文件同目录的那个；若存在多个候选，界面会给出提示。</p></blockquote>
+<h2>Wikilink 语法</h2>
+<pre class="code"><code data-lang="text">[[目标名称]]            链接到同名文档
+[[目标名称|显示文本]]    链接并自定义显示文本
+[[目标名称#某章节]]      带锚点（暂不跳转，仅解析目标）</code></pre>
+<p>指向不存在的目标会显示为红色虚线，点击后可以一键创建对应文件。</p>
+<p><a class="post-tag" href="../tag/tag-m0yh.html">#方法</a> <a class="post-tag" href="../tag/tag-a94q.html">#索引</a> <a class="post-tag" href="../tag/tag-04fs.html">#示例</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-m0yh.html">#方法</a><a class="post-tag" href="../tag/tag-a94q.html">#索引</a><a class="post-tag" href="../tag/tag-04fs.html">#示例</a></div>
+</article>
+<article class="post">
+<time class="post-date" datetime="2026-12-17">2026.12.17 Thursday</time>
+<h2 class="post-title"><a href="../post/20261217-4mmk.html">欢迎使用本地知识库</a></h2>
+<div class="post-body">
+<p>这是一个<strong>纯静态、离线可用</strong>的个人知识库示例。所有笔记都是普通的 <code>.md</code> 文件，
+放在磁盘上的 <code>file</code> 文件夹里，可以直接用记事本、VS Code、Obsidian 打开编辑。</p>
+<blockquote><p>[!NOTE]
+应用<strong>不会</strong>把笔记正文写进 localStorage，只会记住你的界面偏好。
+浏览器出于安全考虑也不会持久化目录授权，所以每次刷新页面都需要重新选择一次知识库目录。</p></blockquote>
+<h2>核心功能一览</h2>
+<ul><li>文件树浏览：目录展开 / 折叠、右键菜单（新建、重命名、移动、删除）</li><li>Markdown 阅读：标题、列表、表格、代码块、引用、任务列表、图片</li><li>Wikilink 双向链接：<code>[[项目索引]]</code> 这样的写法可以互相跳转</li><li>反向链接：右侧栏实时显示「谁链接了我」</li><li>标签体系：左侧栏列出所有标签，支持多选 AND 过滤</li><li>全文搜索：顶部搜索框，范围可切换标题 / 正文 / 标签</li><li>快速打开：<code>Ctrl + K</code> 按文件名模糊匹配</li><li>关系图谱：右侧栏可开关，节点大小代表链接度</li></ul>
+<h2>试着点一点</h2>
+<ul><li>跳到项目文档：<a class="post-link" href="../post/20261217-frxg.html">项目索引</a></li><li>看标签用法：<a class="post-link" href="../post/20261218-0k53.html">标签与反向链接</a></li><li>看表格与代码：<a class="post-link" href="../post/20261218-47h6.html">表格与代码示例</a></li><li>看任务清单：<a class="post-link" href="../post/20261217-do67.html">任务清单</a></li></ul>
+<h2>常用快捷键</h2>
+<table><thead><tr><th style="text-align:left">按键</th><th style="text-align:left">功能</th></tr></thead><tbody><tr><td style="text-align:left"><code>Ctrl + K</code></td><td style="text-align:left">快速打开文件</td></tr><tr><td style="text-align:left"><code>Ctrl + S</code></td><td style="text-align:left">保存当前编辑</td></tr><tr><td style="text-align:left"><code>Ctrl + Shift + F</code></td><td style="text-align:left">聚焦全局搜索</td></tr><tr><td style="text-align:left"><code>Esc</code></td><td style="text-align:left">关闭弹窗 / 搜索面板</td></tr></tbody></table>
+<h2>图片示例</h2>
+<p>下面这张图使用相对路径引用，切换文档时应用会释放临时对象：</p>
+<p><img class="post-img" src="../assets/%E9%99%84%E4%BB%B6/%E7%A4%BA%E4%BE%8B%E5%9B%BE.png" alt="示例图片" loading="lazy" /></p>
+<h2>相关文件</h2>
+<ul><li><a class="post-link" href="../post/20261217-rck3.html">需求梳理</a></li><li><a class="post-link" href="../post/20261217-u4yh.html">技术选型</a></li></ul>
+<p><a class="post-tag" href="../tag/tag-a94q.html">#索引</a> <a class="post-tag" href="../tag/tag-pkg2.html">#使用说明</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-a94q.html">#索引</a><a class="post-tag" href="../tag/tag-pkg2.html">#使用说明</a><a class="post-tag" href="../tag/tag-04fs.html">#示例</a></div>
+</article>
+<article class="post">
+<time class="post-date" datetime="2026-12-17">2026.12.17 Thursday</time>
+<h2 class="post-title"><a href="../post/20261217-frxg.html">项目索引</a></h2>
+<div class="post-body">
+<p>本页是整个知识库的枢纽，所有子文档都从这里出发。</p>
+<h2>子项目</h2>
+<table><thead><tr><th style="text-align:left">文档</th><th style="text-align:left">说明</th><th style="text-align:left">状态</th></tr></thead><tbody><tr><td style="text-align:left"><a class="post-link" href="../post/20261217-rck3.html">需求梳理</a></td><td style="text-align:left">明确要做什么、给谁用</td><td style="text-align:left">已完成</td></tr><tr><td style="text-align:left"><a class="post-link" href="../post/20261217-u4yh.html">技术选型</a></td><td style="text-align:left">用什么技术实现</td><td style="text-align:left">评审中</td></tr></tbody></table>
+<h2>决策记录</h2>
+<blockquote><p>[!TIP]
+用 Wikilink 引用其它文档时，被引用页面会立刻出现在本文的「反向链接」面板中。</p></blockquote>
+<ul><li>2026-12-17：确定采用 File System Access API 直读本地文件夹，不引入任何后端。</li><li>2026-12-17：Markdown 渲染只实现常用子集，避免引入重型依赖。</li></ul>
+<h2>关联</h2>
+<p><a class="post-link" href="../post/20261217-4mmk.html">欢迎</a> · <a class="post-link" href="../post/20261217-do67.html">任务清单</a></p>
+<p><a class="post-tag" href="../tag/tag-v3ns.html">#项目</a> <a class="post-tag" href="../tag/tag-a94q.html">#索引</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-v3ns.html">#项目</a><a class="post-tag" href="../tag/tag-a94q.html">#索引</a></div>
+</article>
+</main>
+</div>
+</body>
+</html>

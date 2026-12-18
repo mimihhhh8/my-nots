@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>#示例 · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<h2 class="page-title">#示例 <span class="count">3 篇</span></h2>
+<article class="post">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title"><a href="../post/20261218-47h6.html">表格与代码示例</a></h2>
+<div class="post-body">
+<h2>表格</h2>
+<table><thead><tr><th style="text-align:left">语法</th><th style="text-align:center">写法</th><th style="text-align:right">渲染结果</th></tr></thead><tbody><tr><td style="text-align:left">粗体</td><td style="text-align:center"><code>**粗体**</code></td><td style="text-align:right"><strong>粗体</strong></td></tr><tr><td style="text-align:left">斜体</td><td style="text-align:center"><code>*斜体*</code></td><td style="text-align:right"><em>斜体</em></td></tr><tr><td style="text-align:left">删除线</td><td style="text-align:center"><code>~~删除线~~</code></td><td style="text-align:right"><del>删除线</del></td></tr><tr><td style="text-align:left">行内代码</td><td style="text-align:center">`<code> </code>code<code> </code>`</td><td style="text-align:right"><code>code</code></td></tr><tr><td style="text-align:left">链接</td><td style="text-align:center"><code>[文字](https://example.com)</code></td><td style="text-align:right"><a href="https://example.com" target="_blank" rel="noopener noreferrer">文字</a></td></tr></tbody></table>
+<h2>代码块</h2>
+<pre class="code"><code data-lang="javascript">// 路径归一化：禁止越界
+function normalizePath(path) {
+  const out = [];
+  for (const seg of String(path).split(&#39;/&#39;)) {
+    if (!seg || seg === &#39;.&#39;) continue;
+    if (seg === &#39;..&#39;) {
+      if (!out.length) return null;   // 越界：拒绝
+      out.pop();
+      continue;
+    }
+    out.push(seg);
+  }
+  return out.join(&#39;/&#39;);
+}</code></pre>
+<pre class="code"><code data-lang="python"># 统计字数：中文按字，英文按词
+import re
+
+def count_words(text: str) -&gt; int:
+    cjk = len(re.findall(r&#39;[\u4e00-\u9fa5]&#39;, text))
+    en = len(re.findall(r&#39;[A-Za-z0-9]+&#39;, text))
+    return cjk + en</code></pre>
+<h2>引用与提示块</h2>
+<blockquote><p>普通引用块，用来放补充说明。</p>
+<p>第二行。</p></blockquote>
+<blockquote><p>[!TIP]
+提示块有 6 种类型：NOTE / TIP / IMPORTANT / WARNING / CAUTION / DANGER。</p></blockquote>
+<blockquote><p>[!WARNING]
+超过 2MB 的文件不会自动进入全文搜索，但仍然可以正常打开阅读。</p></blockquote>
+<h2>列表</h2>
+<ul><li>无序列表第一项<ul><li>嵌套的第二项<ul><li>第三层</li></ul></li></ul></li><li>另一个并列项</li></ul>
+<ul><li>有序列表</li><li>第二步</li><li>第三步</li></ul>
+<ul><li class="task"><input type="checkbox" disabled checked /> 已完成的任务</li><li class="task"><input type="checkbox" disabled /> 未完成的任务</li><li class="task"><input type="checkbox" disabled /> 待办：补充图谱交互说明</li></ul>
+<h2>其它</h2>
+<hr />
+<p>分隔线如上。</p>
+<p><a class="post-tag" href="../tag/tag-04fs.html">#示例</a> <a class="post-tag" href="../tag/markdown-6346.html">#Markdown</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-04fs.html">#示例</a><a class="post-tag" href="../tag/markdown-6346.html">#Markdown</a></div>
+</article>
+<article class="post">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title"><a href="../post/20261218-0k53.html">标签与反向链接</a></h2>
+<div class="post-body">
+<h2>标签的两种来源</h2>
+<ul><li><strong>frontmatter</strong> 中的 <code>tags:</code> 字段（支持数组或逗号分隔）</li><li>正文中的 <code>#标签</code> 写法</li></ul>
+<pre class="code"><code data-lang="yaml">---
+tags: [方法, 索引, 示例]
+---</code></pre>
+<h2>标签筛选</h2>
+<p>左侧栏「标签」面板列出全部标签及出现次数，点击即可筛选。
+支持多选，语义为 <strong>AND</strong>（笔记必须同时包含所有选中标签才会显示在文件树中）。</p>
+<p>当前示例笔记使用的标签：</p>
+<ul><li><code>#索引</code> — 枢纽类文档</li><li><code>#方法</code> — 可复用的做法</li><li><code>#示例</code> — 演示数据</li></ul>
+<h2>反向链接</h2>
+<p>「反向链接」面板回答的问题是：<strong>哪些文档链接到了本文</strong>。</p>
+<p>本文被以下文档引用：</p>
+<ul><li><a class="post-link" href="../post/20261217-frxg.html">项目索引</a>（项目 / 项目索引.md）</li><li><a class="post-link" href="../post/20261217-u4yh.html">技术选型</a></li></ul>
+<p>因此打开 <a class="post-link" href="../post/20261217-u4yh.html">技术选型</a> 时，它的右侧栏会出现「标签与反向链接」这一条。</p>
+<blockquote><p>[!TIP]
+双链目标重名时，应用会优先选择与当前文件同目录的那个；若存在多个候选，界面会给出提示。</p></blockquote>
+<h2>Wikilink 语法</h2>
+<pre class="code"><code data-lang="text">[[目标名称]]            链接到同名文档
+[[目标名称|显示文本]]    链接并自定义显示文本
+[[目标名称#某章节]]      带锚点（暂不跳转，仅解析目标）</code></pre>
+<p>指向不存在的目标会显示为红色虚线，点击后可以一键创建对应文件。</p>
+<p><a class="post-tag" href="../tag/tag-m0yh.html">#方法</a> <a class="post-tag" href="../tag/tag-a94q.html">#索引</a> <a class="post-tag" href="../tag/tag-04fs.html">#示例</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-m0yh.html">#方法</a><a class="post-tag" href="../tag/tag-a94q.html">#索引</a><a class="post-tag" href="../tag/tag-04fs.html">#示例</a></div>
+</article>
+<article class="post">
+<time class="post-date" datetime="2026-12-17">2026.12.17 Thursday</time>
+<h2 class="post-title"><a href="../post/20261217-4mmk.html">欢迎使用本地知识库</a></h2>
+<div class="post-body">
+<p>这是一个<strong>纯静态、离线可用</strong>的个人知识库示例。所有笔记都是普通的 <code>.md</code> 文件，
+放在磁盘上的 <code>file</code> 文件夹里，可以直接用记事本、VS Code、Obsidian 打开编辑。</p>
+<blockquote><p>[!NOTE]
+应用<strong>不会</strong>把笔记正文写进 localStorage，只会记住你的界面偏好。
+浏览器出于安全考虑也不会持久化目录授权，所以每次刷新页面都需要重新选择一次知识库目录。</p></blockquote>
+<h2>核心功能一览</h2>
+<ul><li>文件树浏览：目录展开 / 折叠、右键菜单（新建、重命名、移动、删除）</li><li>Markdown 阅读：标题、列表、表格、代码块、引用、任务列表、图片</li><li>Wikilink 双向链接：<code>[[项目索引]]</code> 这样的写法可以互相跳转</li><li>反向链接：右侧栏实时显示「谁链接了我」</li><li>标签体系：左侧栏列出所有标签，支持多选 AND 过滤</li><li>全文搜索：顶部搜索框，范围可切换标题 / 正文 / 标签</li><li>快速打开：<code>Ctrl + K</code> 按文件名模糊匹配</li><li>关系图谱：右侧栏可开关，节点大小代表链接度</li></ul>
+<h2>试着点一点</h2>
+<ul><li>跳到项目文档：<a class="post-link" href="../post/20261217-frxg.html">项目索引</a></li><li>看标签用法：<a class="post-link" href="../post/20261218-0k53.html">标签与反向链接</a></li><li>看表格与代码：<a class="post-link" href="../post/20261218-47h6.html">表格与代码示例</a></li><li>看任务清单：<a class="post-link" href="../post/20261217-do67.html">任务清单</a></li></ul>
+<h2>常用快捷键</h2>
+<table><thead><tr><th style="text-align:left">按键</th><th style="text-align:left">功能</th></tr></thead><tbody><tr><td style="text-align:left"><code>Ctrl + K</code></td><td style="text-align:left">快速打开文件</td></tr><tr><td style="text-align:left"><code>Ctrl + S</code></td><td style="text-align:left">保存当前编辑</td></tr><tr><td style="text-align:left"><code>Ctrl + Shift + F</code></td><td style="text-align:left">聚焦全局搜索</td></tr><tr><td style="text-align:left"><code>Esc</code></td><td style="text-align:left">关闭弹窗 / 搜索面板</td></tr></tbody></table>
+<h2>图片示例</h2>
+<p>下面这张图使用相对路径引用，切换文档时应用会释放临时对象：</p>
+<p><img class="post-img" src="../assets/%E9%99%84%E4%BB%B6/%E7%A4%BA%E4%BE%8B%E5%9B%BE.png" alt="示例图片" loading="lazy" /></p>
+<h2>相关文件</h2>
+<ul><li><a class="post-link" href="../post/20261217-rck3.html">需求梳理</a></li><li><a class="post-link" href="../post/20261217-u4yh.html">技术选型</a></li></ul>
+<p><a class="post-tag" href="../tag/tag-a94q.html">#索引</a> <a class="post-tag" href="../tag/tag-pkg2.html">#使用说明</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-a94q.html">#索引</a><a class="post-tag" href="../tag/tag-pkg2.html">#使用说明</a><a class="post-tag" href="../tag/tag-04fs.html">#示例</a></div>
+</article>
+</main>
+</div>
+</body>
+</html>

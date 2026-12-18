@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>#需求 · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<h2 class="page-title">#需求 <span class="count">1 篇</span></h2>
+<article class="post">
+<time class="post-date" datetime="2026-12-17">2026.12.17 Thursday</time>
+<h2 class="post-title"><a href="../post/20261217-rck3.html">需求梳理</a></h2>
+<div class="post-body">
+<h2>目标用户</h2>
+<ul><li>想用纯文本管理笔记，但不想注册账号、不想上传云端的人。</li><li>已经在用 Obsidian / Logseq，希望有一个<strong>零依赖、离线</strong>的替代品。</li></ul>
+<h2>核心诉求</h2>
+<ul><li>直接管理本地 Windows 文件夹中的 Markdown 笔记</li><li>打开即可阅读，支持常见 Markdown 语法</li><li>支持 <code>[[双链]]</code> 与反向链接</li><li>支持标签过滤与全文搜索</li><li>能编辑并保存回原文件，外部编辑器改动后能感知</li></ul>
+<h2>非功能要求</h2>
+<ul><li><strong>离线</strong>：页面加载后零网络请求</li><li><strong>隐私</strong>：笔记正文不进 localStorage</li><li><strong>性能</strong>：百篇量级笔记建立索引不卡顿</li></ul>
+<blockquote><p>[!WARNING]
+File System Access API 不暴露绝对路径与盘符，界面只能展示「根目录名 + 相对路径」。
+这是浏览器的安全设计，无法绕过，也不应该尝试绕过。</p></blockquote>
+<h2>验收清单</h2>
+<ul><li class="task"><input type="checkbox" disabled checked /> 能选择本地文件夹并显示真实目录树</li><li class="task"><input type="checkbox" disabled checked /> 能打开 <code>.md</code> 并渲染标题、列表、表格、代码块、引用、任务列表、图片</li><li class="task"><input type="checkbox" disabled checked /> 能编辑并保存回原文件</li><li class="task"><input type="checkbox" disabled checked /> 能新建、重命名、删除、移动文件与文件夹</li><li class="task"><input type="checkbox" disabled checked /> 能刷新目录并感知外部修改</li><li class="task"><input type="checkbox" disabled checked /> <code>[[笔记名]]</code> 可跳转，缺失目标可一键创建</li><li class="task"><input type="checkbox" disabled checked /> 反向链接列表正确</li><li class="task"><input type="checkbox" disabled checked /> 标签列表可过滤</li><li class="task"><input type="checkbox" disabled checked /> 全文搜索与快速打开可用</li><li class="task"><input type="checkbox" disabled checked /> 不支持 API 的浏览器进入只读降级模式</li></ul>
+<p>相关文档：<a class="post-link" href="../post/20261217-frxg.html">项目索引</a> · <a class="post-link" href="../post/20261217-u4yh.html">技术选型</a></p>
+<p><a class="post-tag" href="../tag/tag-v3ns.html">#项目</a> <a class="post-tag" href="../tag/tag-re21.html">#需求</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-v3ns.html">#项目</a><a class="post-tag" href="../tag/tag-re21.html">#需求</a></div>
+</article>
+</main>
+</div>
+</body>
+</html>

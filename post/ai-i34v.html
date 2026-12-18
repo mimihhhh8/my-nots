@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>AI 提示词使用教程 · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<article class="post post-single">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title">AI 提示词使用教程</h2>
+<div class="post-body">
+<hr />
+<p>title: AI 提示词使用教程
+date: 2026-12-18
+tags: [AI, 提示词, 教程]
+category: 技术</p>
+<hr />
+<h1>AI 提示词使用教程</h1>
+<p>提示词（Prompt）是用户与 AI 沟通的指令。好的提示词不是“咒语”，而是把目标、背景、约束和输出格式说清楚。本教程介绍提示词的基本写法、常用模板、进阶技巧和检查清单。</p>
+<h2>1. 提示词的核心要素</h2>
+<p>一个实用的提示词通常包含以下六类信息：</p>
+<ul><li><strong>角色</strong>：让 AI 以什么身份完成任务。</li><li><strong>任务</strong>：具体要做什么。</li><li><strong>背景</strong>：必要的上下文和已知信息。</li><li><strong>输入</strong>：需要处理的内容或数据。</li><li><strong>约束</strong>：长度、语气、范围、禁止事项。</li><li><strong>输出格式</strong>：Markdown、表格、JSON、列表等。</li></ul>
+<h3>通用公式</h3>
+<pre class="code"><code data-lang="text">你是【角色】。
+请根据【背景】，完成【任务】。
+输入内容：【输入】。
+要求：【约束】。
+请按【输出格式】输出。</code></pre>
+<h2>2. 编写提示词的基本流程</h2>
+<h3>第一步：明确目标</h3>
+<p>先问自己：我希望 AI 最终交付什么？是一段文案、一个总结、一份代码，还是结构化数据？</p>
+<h3>第二步：补充背景</h3>
+<p>AI 不知道你的项目背景、读者对象和业务限制。把必要信息写出来，避免让它猜测。</p>
+<h3>第三步：定义输出格式</h3>
+<p>如果希望结果可以直接使用，就明确格式，例如：</p>
+<ul><li>用 Markdown 输出</li><li>用三级标题组织</li><li>输出 JSON，字段包括 <code>title</code>、<code>summary</code>、<code>tags</code></li><li>不超过 300 字</li></ul>
+<h3>第四步：给出示例</h3>
+<p>示例比抽象描述更有效。可以提供一两个输入输出样例，让 AI 模仿风格和结构。</p>
+<h3>第五步：加入约束</h3>
+<p>常见约束包括：</p>
+<ul><li>不要编造事实</li><li>不确定时请说明</li><li>使用中文</li><li>面向初学者</li><li>避免空话和套话</li><li>只输出结果，不要解释过程</li></ul>
+<h3>第六步：迭代优化</h3>
+<p>第一次输出不理想时，不要重写全部提示词。指出具体问题，例如：</p>
+<pre class="code"><code data-lang="text">请保留第二段观点，删除重复内容，并把语气改得更正式。</code></pre>
+<h2>3. 常用提示词模板</h2>
+<h3>3.1 通用任务模板</h3>
+<pre class="code"><code data-lang="text">你是一名【角色】。
+请完成以下任务：【任务】。
+背景信息：【背景】。
+请遵守以下要求：
+1. 【要求一】
+2. 【要求二】
+3. 【要求三】
+输出格式：【格式】。</code></pre>
+<h3>3.2 内容总结模板</h3>
+<pre class="code"><code data-lang="text">请阅读下面的内容，并输出一份摘要。
+
+要求：
+- 用 3 个要点概括核心观点
+- 保留关键数据
+- 不添加原文没有的信息
+- 用 Markdown 列表输出
+
+内容如下：
+【粘贴内容】</code></pre>
+<h3>3.3 博客写作模板</h3>
+<pre class="code"><code data-lang="text">你是一名技术博客作者。
+请围绕【主题】写一篇面向【读者】的文章。
+要求：
+- 包含背景、核心方法、示例和注意事项
+- 使用 Markdown 格式
+- 标题不超过 20 字
+- 总字数约 800 字
+- 语气清晰、克制，不夸张</code></pre>
+<h3>3.4 代码审查模板</h3>
+<pre class="code"><code data-lang="text">你是一名资深【语言】工程师。
+请审查下面的代码，重点检查：
+1. 正确性问题
+2. 边界条件
+3. 可读性
+4. 性能风险
+
+请按“问题—原因—建议”的格式输出，并给出修改后的代码示例。
+
+代码：
+【粘贴代码】</code></pre>
+<h3>3.5 结构化输出模板</h3>
+<pre class="code"><code data-lang="text">请从下面的文本中提取信息，并只输出 JSON。
+
+字段要求：
+- title：字符串，标题
+- date：字符串，格式 YYYY-MM-DD
+- tags：字符串数组
+- category：字符串
+- draft：布尔值
+
+文本：
+【粘贴文本】</code></pre>
+<h2>4. 进阶技巧</h2>
+<h3>4.1 分步思考</h3>
+<p>复杂任务可以要求 AI 先列提纲，再写正文：</p>
+<pre class="code"><code data-lang="text">请先列出文章提纲，确认结构后再展开正文。</code></pre>
+<h3>4.2 少样本提示</h3>
+<p>给出一两个示例，让 AI 学习格式和风格：</p>
+<pre class="code"><code data-lang="text">示例输入：……
+示例输出：……
+现在请处理以下输入：……</code></pre>
+<h3>4.3 让 AI 先提问</h3>
+<p>当需求不完整时，可以这样写：</p>
+<pre class="code"><code data-lang="text">在开始前，请先向我提出最多 3 个澄清问题。得到回答后再输出结果。</code></pre>
+<h3>4.4 限定范围</h3>
+<p>避免 AI 泛泛而谈：</p>
+<pre class="code"><code data-lang="text">只讨论中小型团队场景，不涉及大型企业架构。</code></pre>
+<h3>4.5 要求自检</h3>
+<pre class="code"><code data-lang="text">输出前请检查：
+- 是否包含编造事实
+- 是否遗漏关键要求
+- 格式是否可直接复制使用</code></pre>
+<h3>4.6 拆解任务</h3>
+<p>复杂任务拆成多个步骤，例如：</p>
+<ul><li>提取要点</li><li>生成提纲</li><li>扩写正文</li><li>润色检查</li></ul>
+<h2>5. 示例：从模糊提示到可用提示</h2>
+<h3>模糊提示</h3>
+<pre class="code"><code data-lang="text">帮我写一篇 AI 提示词教程。</code></pre>
+<h3>优化后的提示词</h3>
+<pre class="code"><code data-lang="text">你是一名技术写作讲师。
+请写一篇面向初学者的 AI 提示词使用教程，使用 Markdown 格式。
+
+要求：
+1. 包含提示词核心要素、通用模板、进阶技巧和检查清单
+2. 每个部分给出简短示例
+3. 语言简洁，避免营销化表达
+4. 总字数约 1200 字
+5. 输出可直接保存为 .md 文件</code></pre>
+<h2>6. 常见错误</h2>
+<ul><li><strong>目标不明确</strong>：只说“帮我写一下”，没有说明交付物。</li><li><strong>缺少背景</strong>：AI 只能根据通用知识猜测。</li><li><strong>约束过多且冲突</strong>：例如同时要求“极简”和“详尽”。</li><li><strong>没有输出格式</strong>：结果难以直接使用。</li><li><strong>一次要求太多</strong>：把写作、翻译、排版、校对混在一个任务里。</li><li><strong>不提供反馈</strong>：只反复重写，不指出具体问题。</li></ul>
+<h2>7. 提示词检查清单</h2>
+<p>使用提示词前，可以快速检查：</p>
+<ul><li class="task"><input type="checkbox" disabled /> 是否说明了角色和任务？</li><li class="task"><input type="checkbox" disabled /> 是否提供了必要背景？</li><li class="task"><input type="checkbox" disabled /> 是否明确了输出格式？</li><li class="task"><input type="checkbox" disabled /> 是否给出了长度、语气或范围限制？</li><li class="task"><input type="checkbox" disabled /> 是否提供了示例或输入材料？</li><li class="task"><input type="checkbox" disabled /> 是否要求不编造、不确定时说明？</li><li class="task"><input type="checkbox" disabled /> 是否把复杂任务拆成了步骤？</li><li class="task"><input type="checkbox" disabled /> 是否方便根据结果继续迭代？</li></ul>
+<h2>8. 安全与合规</h2>
+<p>使用 AI 提示词时应注意：</p>
+<ul><li>不要输入密码、密钥、身份证号等敏感信息。</li><li>涉及医疗、法律、金融等专业问题时，应要求 AI 说明局限性。</li><li>对 AI 生成的事实、数据和引用进行核验。</li><li>公开内容应检查版权、隐私和合规风险。</li></ul>
+<h2>9. 总结</h2>
+<p>提示词写作的关键是：<strong>说清目标、给足背景、限定格式、提供示例、持续迭代</strong>。把提示词当作一份清晰的任务说明书，而不是一次性问答，通常能显著提升输出质量。</p>
+</div>
+</article>
+<section class="comments" aria-label="留言">
+<h3 class="comments-title">留言</h3>
+<div class="giscus-wrap" data-repo="ammplus/am" data-repo-id="R_kgDOWYL_fg" data-category="Announcements" data-category-id="DIC_kwDOWYL_fs4DNxAI" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN">
+<button class="giscus-load" type="button">显示留言</button>
+<p class="giscus-note">留言由 GitHub Discussions 提供（giscus.app）。点击后才会加载它的脚本，在此之前本页不访问任何外部网站。</p>
+</div>
+<script src="../assets/comments.js"></script>
+</section>
+<nav class="post-nav" aria-label="文章导航">
+<a class="nav-prev" href="../post/20261218-2k6d.html">新笔记</a>
+<a class="nav-home" href="../index.html">首页</a>
+<span></span>
+</nav>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>#Markdown · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<h2 class="page-title">#Markdown <span class="count">2 篇</span></h2>
+<article class="post">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title"><a href="../post/20261218-47h6.html">表格与代码示例</a></h2>
+<div class="post-body">
+<h2>表格</h2>
+<table><thead><tr><th style="text-align:left">语法</th><th style="text-align:center">写法</th><th style="text-align:right">渲染结果</th></tr></thead><tbody><tr><td style="text-align:left">粗体</td><td style="text-align:center"><code>**粗体**</code></td><td style="text-align:right"><strong>粗体</strong></td></tr><tr><td style="text-align:left">斜体</td><td style="text-align:center"><code>*斜体*</code></td><td style="text-align:right"><em>斜体</em></td></tr><tr><td style="text-align:left">删除线</td><td style="text-align:center"><code>~~删除线~~</code></td><td style="text-align:right"><del>删除线</del></td></tr><tr><td style="text-align:left">行内代码</td><td style="text-align:center">`<code> </code>code<code> </code>`</td><td style="text-align:right"><code>code</code></td></tr><tr><td style="text-align:left">链接</td><td style="text-align:center"><code>[文字](https://example.com)</code></td><td style="text-align:right"><a href="https://example.com" target="_blank" rel="noopener noreferrer">文字</a></td></tr></tbody></table>
+<h2>代码块</h2>
+<pre class="code"><code data-lang="javascript">// 路径归一化：禁止越界
+function normalizePath(path) {
+  const out = [];
+  for (const seg of String(path).split(&#39;/&#39;)) {
+    if (!seg || seg === &#39;.&#39;) continue;
+    if (seg === &#39;..&#39;) {
+      if (!out.length) return null;   // 越界：拒绝
+      out.pop();
+      continue;
+    }
+    out.push(seg);
+  }
+  return out.join(&#39;/&#39;);
+}</code></pre>
+<pre class="code"><code data-lang="python"># 统计字数：中文按字，英文按词
+import re
+
+def count_words(text: str) -&gt; int:
+    cjk = len(re.findall(r&#39;[\u4e00-\u9fa5]&#39;, text))
+    en = len(re.findall(r&#39;[A-Za-z0-9]+&#39;, text))
+    return cjk + en</code></pre>
+<h2>引用与提示块</h2>
+<blockquote><p>普通引用块，用来放补充说明。</p>
+<p>第二行。</p></blockquote>
+<blockquote><p>[!TIP]
+提示块有 6 种类型：NOTE / TIP / IMPORTANT / WARNING / CAUTION / DANGER。</p></blockquote>
+<blockquote><p>[!WARNING]
+超过 2MB 的文件不会自动进入全文搜索，但仍然可以正常打开阅读。</p></blockquote>
+<h2>列表</h2>
+<ul><li>无序列表第一项<ul><li>嵌套的第二项<ul><li>第三层</li></ul></li></ul></li><li>另一个并列项</li></ul>
+<ul><li>有序列表</li><li>第二步</li><li>第三步</li></ul>
+<ul><li class="task"><input type="checkbox" disabled checked /> 已完成的任务</li><li class="task"><input type="checkbox" disabled /> 未完成的任务</li><li class="task"><input type="checkbox" disabled /> 待办：补充图谱交互说明</li></ul>
+<h2>其它</h2>
+<hr />
+<p>分隔线如上。</p>
+<p><a class="post-tag" href="../tag/tag-04fs.html">#示例</a> <a class="post-tag" href="../tag/markdown-6346.html">#Markdown</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-04fs.html">#示例</a><a class="post-tag" href="../tag/markdown-6346.html">#Markdown</a></div>
+</article>
+<article class="post">
+<time class="post-date" datetime="2026-03-02">2026.03.02 Monday</time>
+<h2 class="post-title"><a href="../post/deepseek-md-20261217-6d8ea2-wya8.html">没有 title 的笔记</a></h2>
+<div class="post-body">
+<p>这篇没有 front matter 的 <code>title</code>，所以标题取第一个一级标题。</p>
+<p><a class="post-tag" href="../tag/markdown-6346.html">#Markdown</a></p>
+</div>
+<div class="post-foot"><span class="post-cat">技术</span><a class="post-tag" href="../tag/tag-05on.html">#笔记</a><a class="post-tag" href="../tag/markdown-6346.html">#Markdown</a></div>
+</article>
+</main>
+</div>
+</body>
+</html>

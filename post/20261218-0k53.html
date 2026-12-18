@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>标签与反向链接 · 我的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d1d1f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../assets/blog.css" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+<header class="site-head">
+<h1 class="site-title"><a href="../index.html">我的博客</a></h1>
+<nav class="site-nav" aria-label="站点导航"><a href="../index.html">首页</a><a href="../archive.html">归档</a><a href="../tags.html">标签</a><a href="../search.html">搜索</a></nav>
+</header>
+<main id="main" class="site-main">
+<article class="post post-single">
+<time class="post-date" datetime="2026-12-18">2026.12.18 Friday</time>
+<h2 class="post-title">标签与反向链接</h2>
+<div class="post-body">
+<h2>标签的两种来源</h2>
+<ul><li><strong>frontmatter</strong> 中的 <code>tags:</code> 字段（支持数组或逗号分隔）</li><li>正文中的 <code>#标签</code> 写法</li></ul>
+<pre class="code"><code data-lang="yaml">---
+tags: [方法, 索引, 示例]
+---</code></pre>
+<h2>标签筛选</h2>
+<p>左侧栏「标签」面板列出全部标签及出现次数，点击即可筛选。
+支持多选，语义为 <strong>AND</strong>（笔记必须同时包含所有选中标签才会显示在文件树中）。</p>
+<p>当前示例笔记使用的标签：</p>
+<ul><li><code>#索引</code> — 枢纽类文档</li><li><code>#方法</code> — 可复用的做法</li><li><code>#示例</code> — 演示数据</li></ul>
+<h2>反向链接</h2>
+<p>「反向链接」面板回答的问题是：<strong>哪些文档链接到了本文</strong>。</p>
+<p>本文被以下文档引用：</p>
+<ul><li><a class="post-link" href="../post/20261217-frxg.html">项目索引</a>（项目 / 项目索引.md）</li><li><a class="post-link" href="../post/20261217-u4yh.html">技术选型</a></li></ul>
+<p>因此打开 <a class="post-link" href="../post/20261217-u4yh.html">技术选型</a> 时，它的右侧栏会出现「标签与反向链接」这一条。</p>
+<blockquote><p>[!TIP]
+双链目标重名时，应用会优先选择与当前文件同目录的那个；若存在多个候选，界面会给出提示。</p></blockquote>
+<h2>Wikilink 语法</h2>
+<pre class="code"><code data-lang="text">[[目标名称]]            链接到同名文档
+[[目标名称|显示文本]]    链接并自定义显示文本
+[[目标名称#某章节]]      带锚点（暂不跳转，仅解析目标）</code></pre>
+<p>指向不存在的目标会显示为红色虚线，点击后可以一键创建对应文件。</p>
+<p><a class="post-tag" href="../tag/tag-m0yh.html">#方法</a> <a class="post-tag" href="../tag/tag-a94q.html">#索引</a> <a class="post-tag" href="../tag/tag-04fs.html">#示例</a></p>
+</div>
+<div class="post-foot"><a class="post-tag" href="../tag/tag-m0yh.html">#方法</a><a class="post-tag" href="../tag/tag-a94q.html">#索引</a><a class="post-tag" href="../tag/tag-04fs.html">#示例</a></div>
+</article>
+<section class="comments" aria-label="留言">
+<h3 class="comments-title">留言</h3>
+<div class="giscus-wrap" data-repo="ammplus/am" data-repo-id="R_kgDOWYL_fg" data-category="Announcements" data-category-id="DIC_kwDOWYL_fs4DNxAI" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN">
+<button class="giscus-load" type="button">显示留言</button>
+<p class="giscus-note">留言由 GitHub Discussions 提供（giscus.app）。点击后才会加载它的脚本，在此之前本页不访问任何外部网站。</p>
+</div>
+<script src="../assets/comments.js"></script>
+</section>
+<nav class="post-nav" aria-label="文章导航">
+<a class="nav-prev" href="../post/20261218-hrsa.html">图书借阅系统 全流程看板</a>
+<a class="nav-home" href="../index.html">首页</a>
+<a class="nav-next" href="../post/20261218-47h6.html">表格与代码示例</a>
+</nav>
+</main>
+</div>
+</body>
+</html>
